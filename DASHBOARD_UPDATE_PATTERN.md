@@ -65,16 +65,16 @@ while True:
         # Step 1: Get data
         telemetry = monitor.get_telemetry()
         session_info = monitor.get_session_info()
-        
+
         # Step 2: Update dashboard data (NO display refresh)
         if telemetry:
             dashboard.update_telemetry(telemetry)
         if session_info:
             dashboard.update_session_info(session_info)
-        
+
         # Step 3: ONCE per cycle - refresh display
         dashboard.refresh()  # ← SINGLE redraw with all new data
-        
+
         time.sleep(0.5)  # 2Hz update rate
 ```
 
@@ -93,11 +93,13 @@ while True:
 ## Key Points
 
 ### ✅ DO:
+
 - Call `update_telemetry()`, `update_session_info()`, `add_lap()` as much as you need
 - Call `refresh()` **ONCE per update cycle** after all data is updated
 - Update dashboard data continuously, refresh display at controlled rate
 
 ### ❌ DON'T:
+
 - Call `refresh()` multiple times per cycle
 - Call `_update_display()` directly - it's internal
 - Expect display to update automatically - call `refresh()`
@@ -117,16 +119,16 @@ for i in range(100):
     data1 = get_telemetry()
     data2 = get_session_info()
     lap_info = check_for_completed_lap()
-    
+
     # Update dashboard data (fast, no redraw)
     dashboard.update_telemetry(data1)
     dashboard.update_session_info(data2)
     if lap_info:
         dashboard.add_lap(...)
-    
+
     # Refresh display ONCE (single redraw)
     dashboard.refresh()
-    
+
     time.sleep(0.5)
 
 dashboard.stop()
@@ -136,13 +138,13 @@ dashboard.stop()
 
 ## Performance Comparison
 
-| Metric | Old Pattern | New Pattern |
-|--------|------------|------------|
-| Redraws per cycle | 4 | 1 |
-| Scroll/Flicker | Yes ❌ | No ✅ |
-| CPU Usage | Higher | Lower ✅ |
-| Data Latency | Same | Same |
-| Display Update Rate | 2Hz | 2Hz |
+| Metric              | Old Pattern | New Pattern |
+| ------------------- | ----------- | ----------- |
+| Redraws per cycle   | 4           | 1           |
+| Scroll/Flicker      | Yes ❌      | No ✅       |
+| CPU Usage           | Higher      | Lower ✅    |
+| Data Latency        | Same        | Same        |
+| Display Update Rate | 2Hz         | 2Hz         |
 
 ---
 
@@ -151,12 +153,14 @@ dashboard.stop()
 If you have custom code using the dashboard:
 
 ### Before:
+
 ```python
 dashboard.update_telemetry(data)  # Auto-refreshes
 dashboard.update_session_info(info)  # Auto-refreshes
 ```
 
 ### After:
+
 ```python
 dashboard.update_telemetry(data)  # No auto-refresh
 dashboard.update_session_info(info)  # No auto-refresh

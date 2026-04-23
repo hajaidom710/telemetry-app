@@ -23,19 +23,20 @@ class LiveRacingDashboard:
         """Initialize the live dashboard."""
         self.console = console or Console()
         self._live: Optional[Live] = None
+        self._layout: Optional[Layout] = None  # PERSISTENT layout
         self._session_info: Dict[str, Any] = {}
         self._current_lap_data: Dict[str, Any] = {}
         self._lap_history = []  # Track laps in current stint
         self._connected = False
     
     def start(self) -> Live:
-        """Start the live dashboard with fixed structure."""
-        # Create initial layout
-        layout = self._create_layout()
-        self._live = Live(layout, console=self.console, refresh_per_second=2)
+        """Start the live dashboard with FIXED structure that persists."""
+        # Create layout ONCE and keep it forever
+        self._layout = self._create_fixed_layout()
+        self._live = Live(self._layout, console=self.console, refresh_per_second=2)
         self._live.start()
         self._connected = True
-        logger.info("Dashboard started - call refresh() to update")
+        logger.info("Dashboard started - layout fixed, ready to update values")
         return self._live
     
     def stop(self):
@@ -66,21 +67,19 @@ class LiveRacingDashboard:
     def refresh(self):
         """Explicitly refresh the display - call this ONCE per update cycle, not on each data update.
         
-        This ensures the UI is rebuilt only once, preventing scroll issues.
+        This ensures values update smoothly without rebuilding layout.
         """
-        self._update_display()
-    
-    def _update_display(self):
-        """Rebuild and update the entire layout at once."""
-        if not self._live or not self._connected:
+        if not self._live or not self._connected or not self._layout:
             return
         
-        # Rebuild the ENTIRE layout with current data and update Live ONCE
-        layout = self._create_layout()
-        self._live.update(layout)
+        # Update ONLY the content of fixed sublayouts - NO layout rebuild
+        self._layout["header"].update(self._create_header())
+        self._layout["session_data"].update(self._create_session_data())
+        self._layout["stint_history"].update(self._create_stint_lap_history())
+        self._layout["current_stint"].update(self._create_current_stint_telemetry())
     
-    def _create_layout(self) -> Layout:
-        """Create the FIXED main dashboard layout with 3 sections."""
+    def _create_fixed_layout(self) -> Layout:
+        """Create the FIXED main dashboard layout structure - ONLY called once."""
         layout = Layout()
         layout.split_column(
             Layout(name="header", size=3),
@@ -89,7 +88,7 @@ class LiveRacingDashboard:
             Layout(name="current_stint", size=11),
         )
         
-        # Initialize with content
+        # Initialize with empty content
         layout["header"].update(self._create_header())
         layout["session_data"].update(self._create_session_data())
         layout["stint_history"].update(self._create_stint_lap_history())
