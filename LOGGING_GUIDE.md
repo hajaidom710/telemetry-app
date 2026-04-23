@@ -5,24 +5,30 @@ WINDOWS (PowerShell) - RECOMMENDED
 ================================
 
 ## Normal Mode (INFO only - clean output)
+
 python main.py
 
 ## Debug Mode (DEBUG + INFO - full troubleshooting)
+
 $env:DEBUG='1'; python main.py
 
 ## Easy way: Use .bat scripts
+
 Double-click:
-  - run.bat          (normal INFO mode)
-  - run_debug.bat    (DEBUG mode with verbose output)
+
+- run.bat (normal INFO mode)
+- run_debug.bat (DEBUG mode with verbose output)
 
 ================================
 WINDOWS (Command Prompt - cmd.exe)
 ================================
 
 ## Normal Mode
+
 python main.py
 
 ## Debug Mode
+
 set DEBUG=1 && python main.py
 
 ================================
@@ -30,13 +36,15 @@ LINUX/MAC (bash/zsh)
 ================================
 
 ## Normal Mode
+
 python main.py
 
-## Debug Mode  
+## Debug Mode
+
 DEBUG=1 python main.py
 
-
 ================================
+
 ## Normal Mode Output (INFO level - clean)
 
 ```
@@ -93,8 +101,9 @@ DEBUG=1 python main.py
 **"Is iRacing connected or not right now, and what is happening with the connection?"**
 
 **Answer:** Just read the logs. It's explicitly stated with:
+
 - Timestamps (HH:MM:SS) for exact timing
-- Checkmarks (✓) for connected / Crosses (✗) for disconnected  
+- Checkmarks (✓) for connected / Crosses (✗) for disconnected
 - State transitions logged with timestamps
 - Full visibility into initialization and errors
-"""
+  """

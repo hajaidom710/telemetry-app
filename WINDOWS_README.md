@@ -2,7 +2,18 @@
 
 ## ⚡ Quick Start (Easiest)
 
-### Option 1: Double-click the .bat files
+### Step 1: Install Dependencies (ONE TIME ONLY)
+
+After activating your venv:
+```powershell
+(.venv) PS> pip install -r requirements.txt
+```
+
+This installs all required packages including **pyirsdk** (the iRacing SDK).
+
+### Step 2: Run the Application
+
+#### Option 1: Double-click the .bat files (simplest)
 
 - **run.bat** - Start in normal mode (INFO logs)
 - **run_debug.bat** - Start in debug mode (DEBUG + INFO logs)
@@ -10,11 +21,13 @@
 ### Option 2: PowerShell commands
 
 **Normal mode:**
+
 ```powershell
 python main.py
 ```
 
 **Debug mode:**
+
 ```powershell
 $env:DEBUG='1'; python main.py
 ```
@@ -22,6 +35,7 @@ $env:DEBUG='1'; python main.py
 ### Option 3: Command Prompt (cmd.exe)
 
 **Debug mode:**
+
 ```cmd
 set DEBUG=1 && python main.py
 ```
@@ -56,9 +70,26 @@ set DEBUG=1 && python main.py
 
 ## 🐛 Troubleshooting
 
+### "No module named 'irsdk'"
+
+**This means pyirsdk is not installed in your venv.**
+
+Solution: Install dependencies in your venv:
+```powershell
+(.venv) PS> pip install pyirsdk
+```
+
+Or install all requirements:
+```powershell
+(.venv) PS> pip install -r requirements.txt
+```
+
+**Important:** Install in the **venv**, not globally. Make sure your venv is **activated** before running pip.
+
 ### "DEBUG=1 python main.py doesn't work"
 
 **This is bash syntax.** On Windows PowerShell, use:
+
 ```powershell
 $env:DEBUG='1'; python main.py
 ```
@@ -77,6 +108,7 @@ Or use the provided `run_debug.bat` script instead.
 ### "I see errors in the logs"
 
 The DEBUG logs will show exactly what's happening:
+
 ```
 [16:27:15] [DEBUG] Initializing iRSDK connection...
 [16:27:15] [DEBUG] iRSDK initialized successfully
