@@ -1,6 +1,6 @@
 """
 Live dashboard for real-time iRacing telemetry visualization.
-Updates in place without scrolling - static UI with live data updates.
+Updates in place without scrolling - static UI with live data updates only.
 """
 
 import logging
@@ -17,23 +17,26 @@ logger = logging.getLogger(__name__)
 
 
 class LiveRacingDashboard:
-    """Static live dashboard that updates without scrolling."""
+    """Static live dashboard that updates without scrolling - only values change, not structure."""
     
     def __init__(self, console: Optional[Console] = None):
         """Initialize the live dashboard."""
         self.console = console or Console()
         self._live: Optional[Live] = None
+        self._layout: Optional[Layout] = None
         self._session_info: Dict[str, Any] = {}
         self._current_lap_data: Dict[str, Any] = {}
         self._lap_history = []  # Track laps in current stint
         self._connected = False
     
     def start(self) -> Live:
-        """Start the live dashboard."""
-        layout = self._create_layout()
-        self._live = Live(layout, console=self.console, refresh_per_second=2)
+        """Start the live dashboard with fixed structure."""
+        # Create layout ONCE with fixed structure
+        self._layout = self._create_layout()
+        self._live = Live(self._layout, console=self.console, refresh_per_second=2)
         self._live.start()
         self._connected = True
+        logger.info("Dashboard started with fixed layout structure")
         return self._live
     
     def stop(self):
@@ -65,33 +68,37 @@ class LiveRacingDashboard:
         self._update_display()
     
     def _update_display(self):
-        """Update the live display."""
-        if not self._live or not self._connected:
+        """Update only the content within the fixed layout structure."""
+        if not self._live or not self._connected or not self._layout:
             return
         
-        layout = self._create_layout()
-        self._live.update(layout)
+        # Update each section with new content - structure stays the same
+        self._layout["header"].update(self._create_header())
+        self._layout["session_data"].update(self._create_session_data())
+        self._layout["stint_history"].update(self._create_stint_lap_history())
+        self._layout["current_stint"].update(self._create_current_stint_telemetry())
     
     def _create_layout(self) -> Layout:
-        """Create the main dashboard layout."""
+        """Create the FIXED main dashboard layout with 3 sections."""
         layout = Layout()
         layout.split_column(
             Layout(name="header", size=3),
-            Layout(name="session_info", size=8),
-            Layout(name="telemetry", size=10),
-            Layout(name="laps", size=12),
+            Layout(name="session_data", size=6),
+            Layout(name="stint_history", size=10),
+            Layout(name="current_stint", size=11),
         )
         
+        # Initialize with content
         layout["header"].update(self._create_header())
-        layout["session_info"].update(self._create_session_table())
-        layout["telemetry"].update(self._create_telemetry_display())
-        layout["laps"].update(self._create_laps_table())
+        layout["session_data"].update(self._create_session_data())
+        layout["stint_history"].update(self._create_stint_lap_history())
+        layout["current_stint"].update(self._create_current_stint_telemetry())
         
         return layout
     
     def _create_header(self) -> Panel:
         """Create header panel."""
-        title = Text("🏁 LIVE RACE MONITOR", style="bold cyan", justify="center")
+        title = Text("🏁 iRACING TELEMETRY MONITOR", style="bold cyan", justify="center")
         timestamp = Text(datetime.now().strftime("%H:%M:%S"), style="dim", justify="center")
         return Panel(
             f"{title}\n{timestamp}",
@@ -99,11 +106,11 @@ class LiveRacingDashboard:
             padding=(0, 2)
         )
     
-    def _create_session_table(self) -> Table:
-        """Create session information table."""
-        table = Table(title="📊 SESSION INFO", show_header=False, box=None)
-        table.add_column("Label", style="cyan", width=20)
-        table.add_column("Value", style="green", width=40)
+    def _create_session_data(self) -> Panel:
+        """Create SESSION DATA panel with session information."""
+        table = Table(show_header=False, box=None, padding=(0, 1))
+        table.add_column("Label", style="cyan", width=18)
+        table.add_column("Value", style="green", width=50)
         
         # Session data with defaults
         track = self._session_info.get('track_name', '---')
@@ -111,22 +118,55 @@ class LiveRacingDashboard:
         session_type = self._session_info.get('session_type', '---')
         laps_completed = self._session_info.get('laps_completed', 0)
         
-        # Format track name
+        # Format values
         track_display = f"[bold green]{track}[/bold green]" if track != '---' else "[dim]---[/dim]"
         car_display = f"[bold green]{car}[/bold green]" if car != '---' else "[dim]---[/dim]"
         
         table.add_row("Track", track_display)
         table.add_row("Car", car_display)
-        table.add_row("Session Type", f"[bold magenta]{session_type}[/bold magenta]")
-        table.add_row("Laps Completed", f"[bold yellow]{laps_completed:>3}[/bold yellow]")
+        table.add_row("Session", f"[bold magenta]{session_type}[/bold magenta]")
+        table.add_row("Laps", f"[bold yellow]{laps_completed}[/bold yellow]")
         
-        return table
+        return Panel(table, title="📊 SESSION DATA", border_style="green", padding=(0, 1))
     
-    def _create_telemetry_display(self) -> Table:
-        """Create real-time telemetry display."""
-        table = Table(title="⚡ REAL-TIME TELEMETRY", show_header=False, box=None)
-        table.add_column("Metric", style="cyan", width=20)
-        table.add_column("Value", style="green", width=40)
+    def _create_stint_lap_history(self) -> Panel:
+        """Create STINT LAP HISTORY panel with completed laps."""
+        table = Table(show_header=True, box=None, padding=(0, 1))
+        table.add_column("Lap", style="magenta", width=6)
+        table.add_column("Time", style="cyan", width=12)
+        table.add_column("Delta", style="yellow", width=12)
+        table.add_column("Phase", style="green", width=20)
+        
+        if not self._lap_history:
+            table.add_row("[dim]---[/dim]", "[dim]---[/dim]", "[dim]---[/dim]", "[dim]---[/dim]")
+        else:
+            # Get best lap time from valid laps
+            valid_laps = [lap['time'] for lap in self._lap_history if lap['time'] > 0]
+            best_lap_time = min(valid_laps) if valid_laps else 0
+            
+            # Show last 8 laps
+            for lap_data in self._lap_history[-8:]:
+                lap_num = f"[magenta]{lap_data['lap']}[/magenta]"
+                lap_time = f"[cyan]{lap_data['time']:.3f}s[/cyan]"
+                
+                delta = lap_data['time'] - best_lap_time if best_lap_time > 0 else 0
+                if best_lap_time > 0 and delta < 0.01:
+                    delta_str = "[bold green]BEST[/bold green]"
+                elif best_lap_time > 0:
+                    delta_str = f"[yellow]+{delta:.3f}s[/yellow]"
+                else:
+                    delta_str = "[dim]---[/dim]"
+                
+                phase = f"[green]{lap_data.get('phase', '---')}[/green]"
+                table.add_row(lap_num, lap_time, delta_str, phase)
+        
+        return Panel(table, title="🔄 STINT LAP HISTORY", border_style="magenta", padding=(0, 1))
+    
+    def _create_current_stint_telemetry(self) -> Panel:
+        """Create CURRENT STINT panel with real-time telemetry."""
+        table = Table(show_header=False, box=None, padding=(0, 1))
+        table.add_column("Metric", style="cyan", width=18)
+        table.add_column("Value", style="green", width=50)
         
         # Get telemetry values with defaults
         speed_kmh = self._current_lap_data.get('speed_kmh', 0)
@@ -137,7 +177,7 @@ class LiveRacingDashboard:
         lap_time = self._current_lap_data.get('lap_time', 0)
         fuel_level = self._current_lap_data.get('fuel_level', 0)
         
-        # Format values
+        # Format values with colors
         speed_style = self._get_speed_style(speed_kmh)
         gear_display = self._format_gear(gear)
         
@@ -147,39 +187,19 @@ class LiveRacingDashboard:
         else:
             lap_time_str = f"[green]{lap_time:7.3f}s[/green]"
         
+        throttle_pct = throttle * 100
+        brake_pct = brake * 100
+        
         table.add_row("Speed", f"[{speed_style}]{speed_kmh:6.1f} km/h[/{speed_style}]")
         table.add_row("RPM", f"[yellow]{rpm:6.0f}[/yellow]")
         table.add_row("Gear", f"[bold magenta]{gear_display}[/bold magenta]")
-        table.add_row("Throttle", f"[cyan]{throttle * 100:5.1f}%[/cyan]")
-        table.add_row("Brake", f"[red]{brake * 100:5.1f}%[/red]")
+        table.add_row("Throttle", f"[cyan]{throttle_pct:5.1f}%[/cyan]")
+        table.add_row("Brake", f"[red]{brake_pct:5.1f}%[/red]")
         table.add_row("Lap Time", lap_time_str)
         table.add_row("Fuel", f"[yellow]{fuel_level:6.2f}L[/yellow]")
+        table.add_row("Delta", "[dim]---[/dim]")  # Placeholder for future delta calculation
         
-        return table
-    
-    def _create_laps_table(self) -> Table:
-        """Create laps history table."""
-        table = Table(title="🔄 STINT LAPS", show_header=True)
-        table.add_column("Lap", style="magenta", width=8)
-        table.add_column("Time", style="cyan", width=12)
-        table.add_column("Delta", style="yellow", width=12)
-        table.add_column("Phase", style="green", width=15)
-        
-        if not self._lap_history:
-            table.add_row("---", "---", "---", "---")
-        else:
-            best_lap_time = min(lap['time'] for lap in self._lap_history)
-            
-            for lap_data in self._lap_history[-8:]:  # Show last 8 laps
-                lap_num = str(lap_data['lap'])
-                lap_time = f"{lap_data['time']:.3f}s"
-                delta = lap_data['time'] - best_lap_time
-                delta_str = f"+{delta:.3f}s" if delta > 0.01 else "BEST"
-                phase = lap_data.get('phase', '---')
-                
-                table.add_row(lap_num, lap_time, delta_str, phase)
-        
-        return table
+        return Panel(table, title="⚡ CURRENT STINT", border_style="yellow", padding=(0, 1))
     
     @staticmethod
     def _get_speed_style(speed: float) -> str:

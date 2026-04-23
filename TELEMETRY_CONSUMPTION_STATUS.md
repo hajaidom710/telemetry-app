@@ -5,6 +5,7 @@
 ### Evidencia Obtenida (2026-04-23)
 
 #### 1. Conexión y Autenticación
+
 - ✅ Cliente se conecta exitosamente a iRacing SDK
 - ✅ `ir.startup()` retorna True
 - ✅ `ir.is_initialized` = True
@@ -51,6 +52,7 @@ Dashboard display
 #### 4. Variables iRSDK Accesibles
 
 ✅ Acceso directo (Dictionary-style):
+
 - `ir['Speed']`
 - `ir['Throttle']`
 - `ir['Brake']`
@@ -82,6 +84,7 @@ main.py
 ### 6. Logs Detallados Capturados
 
 Ver `telemetry_test_output.txt` para:
+
 - Timeline exacto de acceso a cada variable
 - Tipos de datos crudos
 - Conversiones aplicadas
@@ -90,6 +93,7 @@ Ver `telemetry_test_output.txt` para:
 ## Por qué parece que "no está consumiendo datos"
 
 ### Posibles razones:
+
 1. **Velocidad casi cero**: En la prueba, el auto estaba casi parado (0.00014 m/s)
    - Brake al 100%, no hay aceleración
    - Es correcto que la velocidad sea ~0 km/h
@@ -104,25 +108,31 @@ Ver `telemetry_test_output.txt` para:
 ## Scripts de Validación Disponibles
 
 ### 1. Debug Object iRSDK
+
 ```bash
 python debug_iracing_object.py
 ```
+
 - Inspecciona estructura iRSDK
 - Prueba acceso a variables
 - Valida conexión
 
 ### 2. Test Telemetry Client
+
 ```bash
 python test_client_debug.py
 ```
+
 - 5 muestras de telemetría
 - Todos los logs DEBUG
 - Verifica conversión de valores
 
 ### 3. Visualización Completa
+
 ```bash
 $env:DEBUG='1'; python main.py
 ```
+
 - Dashboard en vivo
 - Logs detallados
 - Consumo en tiempo real
@@ -135,6 +145,7 @@ $env:DEBUG='1'; python main.py
 ✅ **Stack completo operativo**
 
 ### Próximos Pasos:
+
 1. Ejecutar `main.py` con DEBUG para ver dashboard en vivo
 2. Revisar logs si el dashboard no muestra datos
 3. Confirmar que iRacing está en estado "CONNECTED" (no DISCONNECTED)
