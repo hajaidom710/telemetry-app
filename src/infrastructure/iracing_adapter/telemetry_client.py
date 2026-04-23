@@ -53,15 +53,60 @@ class IRacingTelemetryClient:
         return self._irsdk.is_initialized and self._irsdk.is_connected
     
     def get_session_info(self) -> dict:
-        """Get current session info."""
+        """Get current session info in a friendly format.
+        
+        Returns:
+            Dict with keys: track_name, car_name, session_type, laps_completed
+        """
         if not self.is_connected():
             return {}
         
         try:
-            # Access session info via dictionary interface
-            return self._irsdk['SessionInfo']
-        except Exception:
+            # Get session info from iRSDK
+            session_data = self._irsdk['SessionInfo']
+            
+            # Extract relevant fields safely
+            track_name = self._safe_get_nested(session_data, ['WeekendInfo', 'TrackName'], 'Unknown Track')
+            car_name = self._safe_get_nested(session_data, ['DriverInfo', 'Drivers', 0, 'CarPath'], 'Unknown Car')
+            session_type = self._safe_get_nested(session_data, ['Session', 0, 'SessionType'], 'Unknown')
+            
+            # Get number of laps completed (from telemetry)
+            lap_num = self._irsdk['Lap'] if 'Lap' in self._irsdk else 0
+            
+            return {
+                'track_name': track_name.split('\\')[-1] if '\\' in str(track_name) else str(track_name),
+                'car_name': car_name.split('\\')[-1] if '\\' in str(car_name) else str(car_name),
+                'session_type': str(session_type),
+                'laps_completed': int(lap_num)
+            }
+        except (KeyError, TypeError, IndexError):
+            # Return empty dict if unable to extract - dashboard handles gracefully
             return {}
+    
+    @staticmethod
+    def _safe_get_nested(data: dict, keys: list, default='---'):
+        """Safely get nested dictionary value.
+        
+        Args:
+            data: Dictionary to search
+            keys: List of keys to traverse (can include integers for list access)
+            default: Default value if key not found
+        
+        Returns:
+            Value at path or default
+        """
+        current = data
+        try:
+            for key in keys:
+                if isinstance(current, dict):
+                    current = current[key]
+                elif isinstance(current, (list, tuple)):
+                    current = current[int(key)]
+                else:
+                    return default
+            return current
+        except (KeyError, TypeError, IndexError, ValueError):
+            return default
     
     def get_telemetry(self) -> dict:
         """Get current telemetry data using iRSDK dict interface."""

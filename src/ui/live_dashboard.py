@@ -105,16 +105,20 @@ class LiveRacingDashboard:
         table.add_column("Label", style="cyan", width=20)
         table.add_column("Value", style="green", width=40)
         
-        # Session data
+        # Session data with defaults
         track = self._session_info.get('track_name', '---')
         car = self._session_info.get('car_name', '---')
         session_type = self._session_info.get('session_type', '---')
         laps_completed = self._session_info.get('laps_completed', 0)
         
-        table.add_row("Track", f"[bold green]{track}[/bold green]")
-        table.add_row("Car", f"[bold green]{car}[/bold green]")
-        table.add_row("Session Type", f"[bold green]{session_type}[/bold green]")
-        table.add_row("Laps Completed", f"[bold yellow]{laps_completed}[/bold yellow]")
+        # Format track name
+        track_display = f"[bold green]{track}[/bold green]" if track != '---' else "[dim]---[/dim]"
+        car_display = f"[bold green]{car}[/bold green]" if car != '---' else "[dim]---[/dim]"
+        
+        table.add_row("Track", track_display)
+        table.add_row("Car", car_display)
+        table.add_row("Session Type", f"[bold magenta]{session_type}[/bold magenta]")
+        table.add_row("Laps Completed", f"[bold yellow]{laps_completed:>3}[/bold yellow]")
         
         return table
     
@@ -137,12 +141,18 @@ class LiveRacingDashboard:
         speed_style = self._get_speed_style(speed_kmh)
         gear_display = self._format_gear(gear)
         
+        # Lap time - handle negative values which indicate session start
+        if lap_time < 0:
+            lap_time_str = "[dim]---[/dim]"
+        else:
+            lap_time_str = f"[green]{lap_time:7.3f}s[/green]"
+        
         table.add_row("Speed", f"[{speed_style}]{speed_kmh:6.1f} km/h[/{speed_style}]")
         table.add_row("RPM", f"[yellow]{rpm:6.0f}[/yellow]")
         table.add_row("Gear", f"[bold magenta]{gear_display}[/bold magenta]")
         table.add_row("Throttle", f"[cyan]{throttle * 100:5.1f}%[/cyan]")
         table.add_row("Brake", f"[red]{brake * 100:5.1f}%[/red]")
-        table.add_row("Lap Time", f"[green]{lap_time:7.3f}s[/green]")
+        table.add_row("Lap Time", lap_time_str)
         table.add_row("Fuel", f"[yellow]{fuel_level:6.2f}L[/yellow]")
         
         return table
