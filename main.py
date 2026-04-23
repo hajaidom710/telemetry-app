@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
 """
 iRacing Telemetry Analysis Engine
-Entry point for the application with live iRacing monitoring.
+Entry point for the application with live iRacing monitoring and dashboard.
 """
 
 import time
+import logging
 from rich.console import Console
 from rich.panel import Panel
 from rich.text import Text
 from rich.table import Table
+
 from src.shared.logging_config import configure_logging
 from src.infrastructure.iracing_monitor import IRacingSessionMonitor
-from src.features.lap_stabilization.application.lap_analysis_service import (
-    LapAnalysisService,
-)
-from src.features.lap_stabilization.ui.display import LapStabilizationDisplay
+from src.ui import LiveRacingDashboard
 
 
 def main():
     """Application entry point with iRacing session monitoring."""
     # Initialize logging (checks DEBUG env variable)
     configure_logging()
+    logger = logging.getLogger(__name__)
     
     console = Console()
     
@@ -58,19 +58,36 @@ def main():
     console.print(info_table)
     console.print()
     
-    # Initialize monitor and services
+    # Initialize monitor and dashboard
     monitor = IRacingSessionMonitor()
-    service = LapAnalysisService()
-    display = LapStabilizationDisplay(console)
+    dashboard = LiveRacingDashboard(console)
+    
+    dashboard_active = False
     
     def on_iracing_connected():
         """Callback when iRacing session starts."""
-        console.print("\n[bold green]✅ Connected to iRacing![/bold green]")
-        console.print("[cyan]→ Real-time lap analysis active[/cyan]\n")
+        nonlocal dashboard_active
+        logger.info("🎮 iRacing SESSION CONNECTED")
+        
+        # Reduce log noise - switch to INFO level during active session
+        logging.getLogger("src.infrastructure.iracing_adapter.session_detector").setLevel(logging.INFO)
+        
+        # Start the live dashboard
+        dashboard.start()
+        dashboard_active = True
     
     def on_iracing_disconnected():
         """Callback when iRacing session ends."""
-        console.print("\n[bold yellow]⏸️  iRacing session ended[/bold yellow]\n")
+        nonlocal dashboard_active
+        logger.info("⏹️ iRacing session ended")
+        
+        # Stop dashboard and restore DEBUG logging if enabled
+        dashboard.stop()
+        dashboard_active = False
+        
+        # Restore DEBUG level if it was enabled
+        if logger.level == logging.DEBUG:
+            logging.getLogger("src.infrastructure.iracing_adapter.session_detector").setLevel(logging.DEBUG)
     
     # Start monitoring (non-blocking)
     console.print("[bold]📡 Starting iRacing Session Monitor[/bold]")
@@ -82,15 +99,31 @@ def main():
         on_disconnected=on_iracing_disconnected
     )
     
-    # Monitoring loop
+    # Main monitoring loop
     try:
         while True:
-            status = monitor.get_status()
-            console.print(f"[dim]{status}[/dim]", end="\r")
-            time.sleep(1)
+            if dashboard_active:
+                # Update dashboard with live telemetry
+                telemetry = monitor.get_telemetry()
+                session_info = monitor.get_session_info()
+                
+                if telemetry:
+                    dashboard.update_telemetry(telemetry)
+                if session_info:
+                    dashboard.update_session_info(session_info)
+                
+                # Update at 2Hz for smooth visuals
+                time.sleep(0.5)
+            else:
+                # Not connected - show status line
+                status = monitor.get_status()
+                console.print(f"[dim]{status}[/dim]", end="\r")
+                time.sleep(1)
             
     except KeyboardInterrupt:
         console.print("\n\n[yellow]Shutting down...[/yellow]")
+        if dashboard_active:
+            dashboard.stop()
         monitor.stop()
         console.print("[green]✓ Cleanup complete[/green]")
 

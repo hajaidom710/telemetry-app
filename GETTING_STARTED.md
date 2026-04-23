@@ -11,6 +11,7 @@ Open PowerShell in the project directory and run:
 ```
 
 You should see `(.venv)` at the start of your prompt:
+
 ```
 (.venv) PS D:\development\repos\telemetry-app>
 ```
@@ -24,6 +25,7 @@ You should see `(.venv)` at the start of your prompt:
 ```
 
 Wait for it to finish. You should see:
+
 ```
 Successfully installed pyirsdk-1.3.5 PyYAML-6.0.3 rich-13.0.0 ... (other packages)
 ```
@@ -31,6 +33,7 @@ Successfully installed pyirsdk-1.3.5 PyYAML-6.0.3 rich-13.0.0 ... (other package
 ### 3️⃣ Verify Installation
 
 Check that irsdk is installed:
+
 ```powershell
 (.venv) PS> python -c "import irsdk; print('✓ irsdk ready')"
 ```
@@ -83,6 +86,7 @@ When running successfully:
 **Problem:** pyirsdk not installed in venv.
 
 **Fix:**
+
 ```powershell
 (.venv) PS> pip install pyirsdk
 ```
@@ -92,6 +96,7 @@ When running successfully:
 **Problem:** Bash syntax in PowerShell.
 
 **Fix:** Use PowerShell syntax:
+
 ```powershell
 (.venv) PS> $env:DEBUG='1'; python main.py
 ```
@@ -103,6 +108,7 @@ Or use `run_debug.bat` instead.
 **Problem:** PowerShell execution policy.
 
 **Fix:** Run once:
+
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
 .\.venv\Scripts\Activate.ps1

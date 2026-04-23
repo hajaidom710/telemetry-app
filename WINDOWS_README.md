@@ -5,6 +5,7 @@
 ### Step 1: Install Dependencies (ONE TIME ONLY)
 
 After activating your venv:
+
 ```powershell
 (.venv) PS> pip install -r requirements.txt
 ```
@@ -75,11 +76,13 @@ set DEBUG=1 && python main.py
 **This means pyirsdk is not installed in your venv.**
 
 Solution: Install dependencies in your venv:
+
 ```powershell
 (.venv) PS> pip install pyirsdk
 ```
 
 Or install all requirements:
+
 ```powershell
 (.venv) PS> pip install -r requirements.txt
 ```

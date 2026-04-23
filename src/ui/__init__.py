@@ -6,6 +6,8 @@ Responsible for:
 - Displaying real-time metrics
 - User interaction and input handling
 - Formatting output for readability
-
-Status: Bootstrap phase - NOT IMPLEMENTED
 """
+
+from .live_dashboard import LiveRacingDashboard
+
+__all__ = ["LiveRacingDashboard"]
