@@ -8,27 +8,37 @@ class IRacingTelemetryClient:
     
     def __init__(self):
         self._irsdk = None
-        self._is_connected = False
-        self._last_update_num = -1
     
     def connect(self) -> bool:
-        """Connect to iRacing SDK."""
+        """Connect to iRacing SDK via startup()."""
         try:
             import irsdk
-            self._irsdk = irsdk.iRSDK()
-            self._is_connected = self._irsdk.is_initialized
-            return self._is_connected
+            
+            self._irsdk = irsdk.IRSDK()
+            # startup() is required to initialize connection
+            if not self._irsdk.startup():
+                self._irsdk = None
+                return False
+            
+            return self._irsdk.is_initialized and self._irsdk.is_connected
         except Exception:
+            self._irsdk = None
             return False
     
     def disconnect(self):
         """Disconnect from iRacing."""
-        self._is_connected = False
-        self._irsdk = None
+        if self._irsdk:
+            try:
+                self._irsdk.shutdown()
+            except Exception:
+                pass
+            self._irsdk = None
     
     def is_connected(self) -> bool:
         """Check if connected to iRacing."""
-        return self._is_connected and self._irsdk is not None
+        if self._irsdk is None:
+            return False
+        return self._irsdk.is_initialized and self._irsdk.is_connected
     
     def get_session_info(self) -> dict:
         """Get current session info."""
@@ -36,31 +46,30 @@ class IRacingTelemetryClient:
             return {}
         
         try:
-            return self._irsdk.data.session_info
+            # Access session info via dictionary interface
+            return self._irsdk['SessionInfo']
         except Exception:
             return {}
     
     def get_telemetry(self) -> dict:
-        """Get current telemetry data."""
+        """Get current telemetry data using iRSDK dict interface."""
         if not self.is_connected():
             return {}
         
         try:
-            data = self._irsdk.data
-            if data is None:
-                return {}
-            
+            # iRSDK uses dictionary interface: self._irsdk['VariableName']
             return {
-                'throttle': data.throttle,
-                'brake': data.brake,
-                'steering': data.steering,
-                'speed_kmh': data.speed * 3.6,  # Convert m/s to km/h
-                'rpm': data.rpm,
-                'gear': data.gear,
-                'lap': data.lap,
-                'lap_time': data.lap_current_lap_time,
-                'fuel_level': data.fuel,
+                'throttle': max(0, min(1, self._irsdk['Throttle'])),
+                'brake': max(0, min(1, self._irsdk['Brake'])),
+                'steering': max(-1, min(1, self._irsdk['SteeringWheelAngle'] / 450.0)),
+                'speed_kmh': self._irsdk['Speed'] * 3.6,  # Convert m/s to km/h
+                'rpm': self._irsdk['RPM'],
+                'gear': self._irsdk['Gear'],
+                'lap': self._irsdk['Lap'],
+                'lap_time': self._irsdk['LapCurrentLapTime'],
+                'fuel_level': self._irsdk['FuelLevel'],
                 'timestamp': time.time()
             }
-        except Exception:
+        except (KeyError, TypeError, AttributeError):
+            # Variables not available - session may not be active
             return {}

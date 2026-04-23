@@ -23,6 +23,7 @@ class IRacingSessionDetector:
         self._on_connected_callback = None
         self._on_disconnected_callback = None
         self._was_connected = False
+        self._irsdk = None
     
     def start(self, on_connected=None, on_disconnected=None):
         """Start background detection thread.
@@ -45,6 +46,9 @@ class IRacingSessionDetector:
         self._running = False
         if self._detection_thread:
             self._detection_thread.join(timeout=2.0)
+        if self._irsdk:
+            self._irsdk.shutdown()
+            self._irsdk = None
     
     def get_status(self) -> SessionStatus:
         """Get current connection status."""
@@ -81,7 +85,21 @@ class IRacingSessionDetector:
         """Check if iRacing process is running."""
         try:
             import irsdk
-            irsdk_instance = irsdk.iRSDK()
-            return irsdk_instance.is_initialized
+            
+            # Initialize iRSDK if not already done
+            if self._irsdk is None:
+                self._irsdk = irsdk.IRSDK()
+                if not self._irsdk.startup():
+                    self._irsdk = None
+                    return False
+            
+            # Check if connected (property check with proper iRacing state)
+            return self._irsdk.is_initialized and self._irsdk.is_connected
         except Exception:
+            if self._irsdk:
+                try:
+                    self._irsdk.shutdown()
+                except Exception:
+                    pass
+                self._irsdk = None
             return False
