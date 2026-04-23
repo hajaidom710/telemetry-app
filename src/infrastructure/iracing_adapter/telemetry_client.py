@@ -59,29 +59,80 @@ class IRacingTelemetryClient:
             Dict with keys: track_name, car_name, session_type, laps_completed
         """
         if not self.is_connected():
+            logger.debug("Session info: not connected")
             return {}
         
         try:
-            # Get session info from iRSDK
-            session_data = self._irsdk['SessionInfo']
+            # Helper to safely get telemetry variables (NOT SessionInfo keys)
+            def safe_get_telem(key: str, default=0):
+                """Safely get a telemetry variable without triggering YAML parse."""
+                try:
+                    # Direct access to telemetry - faster, no YAML parsing
+                    return self._irsdk[key]
+                except (KeyError, TypeError):
+                    return default
             
-            # Extract relevant fields safely
-            track_name = self._safe_get_nested(session_data, ['WeekendInfo', 'TrackName'], 'Unknown Track')
-            car_name = self._safe_get_nested(session_data, ['DriverInfo', 'Drivers', 0, 'CarPath'], 'Unknown Car')
-            session_type = self._safe_get_nested(session_data, ['Session', 0, 'SessionType'], 'Unknown')
-            
-            # Get number of laps completed (from telemetry)
-            lap_num = self._irsdk['Lap'] if 'Lap' in self._irsdk else 0
-            
-            return {
-                'track_name': track_name.split('\\')[-1] if '\\' in str(track_name) else str(track_name),
-                'car_name': car_name.split('\\')[-1] if '\\' in str(car_name) else str(car_name),
-                'session_type': str(session_type),
-                'laps_completed': int(lap_num)
+            # Get base info from telemetry (always available, no YAML parsing needed)
+            info = {
+                'track_name': '---',
+                'car_name': '---',
+                'session_type': 'Unknown',
+                'laps_completed': int(safe_get_telem('Lap', 0))
             }
-        except (KeyError, TypeError, IndexError):
-            # Return empty dict if unable to extract - dashboard handles gracefully
-            return {}
+            logger.debug("Session info: base info initialized, laps=%d", info['laps_completed'])
+            
+            # Try to get SessionInfo only if really needed (expensive YAML parse)
+            try:
+                # This will trigger YAML parsing - only do it once
+                session_data = self._irsdk['SessionInfo']
+                logger.debug("Session info: SessionInfo retrieved")
+                
+                if not isinstance(session_data, dict):
+                    logger.debug("Session info: SessionInfo is not a dict")
+                    return info
+                
+                # Extract session type from Sessions array if available
+                sessions = session_data.get('Sessions')
+                if isinstance(sessions, (list, tuple)) and len(sessions) > 0:
+                    current_session = sessions[0]
+                    if isinstance(current_session, dict):
+                        session_type = current_session.get('SessionType')
+                        if session_type:
+                            info['session_type'] = str(session_type)
+                            logger.debug("Session info: SessionType=%s", session_type)
+                
+                # Try to extract track info
+                weekend_info = session_data.get('WeekendInfo')
+                if isinstance(weekend_info, dict):
+                    track = weekend_info.get('TrackName')
+                    if track:
+                        info['track_name'] = str(track).split('\\')[-1]
+                        logger.debug("Session info: Track=%s", track)
+                
+                # Try to extract driver/car info
+                driver_info = session_data.get('DriverInfo')
+                if isinstance(driver_info, dict):
+                    car_name = driver_info.get('DriverCarName')
+                    if car_name:
+                        info['car_name'] = str(car_name).split('\\')[-1]
+                        logger.debug("Session info: Car=%s", car_name)
+            
+            except Exception as e:
+                # SessionInfo parsing failed - continue with defaults
+                logger.debug("Session info: SessionInfo unavailable: %s", str(e))
+            
+            logger.debug("Session info: Final - track=%s, car=%s, type=%s, laps=%d",
+                       info['track_name'], info['car_name'], info['session_type'], info['laps_completed'])
+            return info
+            
+        except Exception as e:
+            logger.debug("Session info: Error: %s", str(e))
+            return {
+                'track_name': '---',
+                'car_name': '---',
+                'session_type': 'Unknown',
+                'laps_completed': 0
+            }
     
     @staticmethod
     def _safe_get_nested(data: dict, keys: list, default='---'):
@@ -109,25 +160,62 @@ class IRacingTelemetryClient:
             return default
     
     def get_telemetry(self) -> dict:
-        """Get current telemetry data using iRSDK dict interface."""
+        """Get current telemetry data using iRSDK dict interface.
+        
+        Returns:
+            Dict with telemetry values, or empty dict if not connected
+        """
         if not self.is_connected():
             return {}
         
         try:
-            # iRSDK uses dictionary interface: self._irsdk['VariableName']
-            return {
-                'throttle': max(0, min(1, self._irsdk['Throttle'])),
-                'brake': max(0, min(1, self._irsdk['Brake'])),
-                'steering': max(-1, min(1, self._irsdk['SteeringWheelAngle'] / 450.0)),
-                'speed_kmh': self._irsdk['Speed'] * 3.6,  # Convert m/s to km/h
-                'rpm': self._irsdk['RPM'],
-                'gear': self._irsdk['Gear'],
-                'lap': self._irsdk['Lap'],
-                'lap_time': self._irsdk['LapCurrentLapTime'],
-                'fuel_level': self._irsdk['FuelLevel'],
+            # Safely get each variable with fallback to 0/None
+            # IMPORTANT: Do NOT use 'in' operator - it triggers expensive YAML parsing!
+            def safe_get(key: str, default: float = 0.0, converter=None):
+                """Safely get a value from iRSDK without checking 'in' first."""
+                try:
+                    value = self._irsdk[key]
+                    if converter:
+                        return converter(value)
+                    return float(value) if value is not None else default
+                except (KeyError, TypeError, ValueError):
+                    return default
+            
+            # Get all telemetry values directly
+            throttle = safe_get('Throttle', 0.0)
+            brake = safe_get('Brake', 0.0)
+            steering_raw = safe_get('SteeringWheelAngle', 0.0)
+            speed_ms = safe_get('Speed', 0.0)  # m/s
+            rpm = safe_get('RPM', 0.0)
+            gear = safe_get('Gear', 0, int)
+            lap = safe_get('Lap', 0, int)
+            lap_time = safe_get('LapCurrentLapTime', -1.0)
+            fuel = safe_get('FuelLevel', 0.0)
+            
+            # Normalize values to expected ranges
+            throttle = max(0, min(1, throttle))
+            brake = max(0, min(1, brake))
+            steering = max(-1, min(1, steering_raw / 450.0))
+            speed_kmh = speed_ms * 3.6  # Convert m/s to km/h
+            
+            telemetry = {
+                'throttle': throttle,
+                'brake': brake,
+                'steering': steering,
+                'speed_kmh': speed_kmh,
+                'rpm': rpm,
+                'gear': int(gear),
+                'lap': int(lap),
+                'lap_time': lap_time,
+                'fuel_level': fuel,
                 'timestamp': time.time()
             }
-        except (KeyError, TypeError, AttributeError) as e:
-            # Variables not available - session may not be active
-            logger.debug("Telemetry data unavailable: %s", str(e))
+            
+            logger.debug("Telemetry: speed=%.1f km/h, rpm=%.0f, gear=%d, throttle=%.1f%%, brake=%.1f%%",
+                        speed_kmh, rpm, int(gear), throttle*100, brake*100)
+            
+            return telemetry
+            
+        except Exception as e:
+            logger.debug("Telemetry read error: %s", str(e))
             return {}
