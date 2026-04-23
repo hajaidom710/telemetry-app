@@ -1,11 +1,10 @@
-"""
-iRacing telemetry adapter.
+from .session_detector import IRacingSessionDetector, SessionStatus
+from .telemetry_client import IRacingTelemetryClient
+from .telemetry_converter import TelemetryConverter
 
-Responsible for:
-- Connecting to iRacing SDK
-- Parsing telemetry data
-- Converting iRacing data types to domain models
-- Handling connection state management
-
-Status: Bootstrap phase - NOT IMPLEMENTED
-"""
+__all__ = [
+    "IRacingSessionDetector",
+    "IRacingTelemetryClient",
+    "TelemetryConverter",
+    "SessionStatus",
+]
