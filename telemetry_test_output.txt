@@ -1,0 +1,215 @@
+2026-04-23 17:02:31,046 - __main__ - INFO - ================================================================================
+2026-04-23 17:02:31,046 - __main__ - INFO - Testing IRacingTelemetryClient with detailed logging
+2026-04-23 17:02:31,046 - __main__ - INFO - ================================================================================
+2026-04-23 17:02:31,046 - __main__ - INFO - 
+[TEST 1] Attempting to connect...
+2026-04-23 17:02:31,097 - infrastructure.iracing_adapter.telemetry_client - INFO - Attempting to connect to iRacing telemetry...
+2026-04-23 17:02:31,140 - infrastructure.iracing_adapter.telemetry_client - INFO - \u2713 Telemetry connection successful
+2026-04-23 17:02:31,140 - __main__ - INFO - Connected: True
+2026-04-23 17:02:31,141 - __main__ - INFO - 
+[TEST 2] Getting session info...
+2026-04-23 17:02:31,141 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Session info: base info initialized, laps=5
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Session info: SessionInfo retrieved
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Session info: SessionType=Offline Testing
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Session info: Final - track=---, car=---, type=Offline Testing, laps=5
+2026-04-23 17:02:31,142 - __main__ - INFO - Session info result: {'track_name': '---', 'car_name': '---', 'session_type': 'Offline Testing', 'laps_completed': 5}
+2026-04-23 17:02:31,142 - __main__ - INFO - 
+[TEST 3] Getting telemetry (5 samples, 0.5s apart)...
+2026-04-23 17:02:31,142 - __main__ - INFO - 
+--- Sample 1 ---
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: iRSDK object type = <class 'irsdk.IRSDK'>
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: iRSDK object = <irsdk.IRSDK object at 0x000001CC0026F0E0>
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: Starting to fetch variables...
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Throttle'] = 0.0 (raw type: float)
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Throttle'] float value = 0.0
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Brake'] = 1.0 (raw type: float)
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Brake'] float value = 1.0
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['SteeringWheelAngle'] = -0.10233481228351593 (raw type: float)
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['SteeringWheelAngle'] float value = -0.10233481228351593
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Speed'] = 0.00013982086966279894 (raw type: float)
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Speed'] float value = 0.00013982086966279894
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - INFO - Telemetry: Speed raw value = 0.00013982086966279894 m/s
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['RPM'] = 875.4678955078125 (raw type: float)
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['RPM'] float value = 875.4678955078125
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Gear'] = 1 (raw type: int)
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Gear'] converted to 1
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Lap'] = 5 (raw type: int)
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Lap'] converted to 5
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['LapCurrentLapTime'] = 160.43553161621094 (raw type: float)
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['LapCurrentLapTime'] float value = 160.43553161621094
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['FuelLevel'] = 15.9863920211792 (raw type: float)
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['FuelLevel'] float value = 15.9863920211792
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - INFO - Telemetry: Speed = 0.0 km/h (from 0.00013982086966279894 m/s)
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - INFO - Telemetry: RPM = 875, Gear = 1, Fuel = 15.99L
+2026-04-23 17:02:31,142 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: Full snapshot - throttle=0.0%, brake=100.0%, speed=0.0 km/h, rpm=875, gear=1, fuel=15.99
+2026-04-23 17:02:31,142 - __main__ - INFO - Telemetry result:
+2026-04-23 17:02:31,142 - __main__ - INFO -   throttle: 0
+2026-04-23 17:02:31,142 - __main__ - INFO -   brake: 1
+2026-04-23 17:02:31,142 - __main__ - INFO -   steering: -0.00022741069396336872
+2026-04-23 17:02:31,142 - __main__ - INFO -   speed_kmh: 0.0005033551307860762
+2026-04-23 17:02:31,142 - __main__ - INFO -   rpm: 875.4678955078125
+2026-04-23 17:02:31,142 - __main__ - INFO -   gear: 1
+2026-04-23 17:02:31,142 - __main__ - INFO -   lap: 5
+2026-04-23 17:02:31,142 - __main__ - INFO -   lap_time: 160.43553161621094
+2026-04-23 17:02:31,142 - __main__ - INFO -   fuel_level: 15.9863920211792
+2026-04-23 17:02:31,142 - __main__ - INFO -   timestamp: 1776985351.1426084
+2026-04-23 17:02:31,643 - __main__ - INFO - 
+--- Sample 2 ---
+2026-04-23 17:02:31,643 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: iRSDK object type = <class 'irsdk.IRSDK'>
+2026-04-23 17:02:31,643 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: iRSDK object = <irsdk.IRSDK object at 0x000001CC0026F0E0>
+2026-04-23 17:02:31,643 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: Starting to fetch variables...
+2026-04-23 17:02:31,643 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Throttle'] = 0.0 (raw type: float)
+2026-04-23 17:02:31,643 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Throttle'] float value = 0.0
+2026-04-23 17:02:31,643 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Brake'] = 1.0 (raw type: float)
+2026-04-23 17:02:31,643 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Brake'] float value = 1.0
+2026-04-23 17:02:31,643 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['SteeringWheelAngle'] = -0.10233481228351593 (raw type: float)
+2026-04-23 17:02:31,643 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['SteeringWheelAngle'] float value = -0.10233481228351593
+2026-04-23 17:02:31,643 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Speed'] = 5.052073538536206e-05 (raw type: float)
+2026-04-23 17:02:31,643 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Speed'] float value = 5.052073538536206e-05
+2026-04-23 17:02:31,643 - infrastructure.iracing_adapter.telemetry_client - INFO - Telemetry: Speed raw value = 5.052073538536206e-05 m/s
+2026-04-23 17:02:31,643 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['RPM'] = 875.0968017578125 (raw type: float)
+2026-04-23 17:02:31,643 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['RPM'] float value = 875.0968017578125
+2026-04-23 17:02:31,643 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Gear'] = 1 (raw type: int)
+2026-04-23 17:02:31,643 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Gear'] converted to 1
+2026-04-23 17:02:31,643 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Lap'] = 5 (raw type: int)
+2026-04-23 17:02:31,643 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Lap'] converted to 5
+2026-04-23 17:02:31,643 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['LapCurrentLapTime'] = 160.93553161621094 (raw type: float)
+2026-04-23 17:02:31,643 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['LapCurrentLapTime'] float value = 160.93553161621094
+2026-04-23 17:02:31,643 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['FuelLevel'] = 15.986300468444824 (raw type: float)
+2026-04-23 17:02:31,643 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['FuelLevel'] float value = 15.986300468444824
+2026-04-23 17:02:31,643 - infrastructure.iracing_adapter.telemetry_client - INFO - Telemetry: Speed = 0.0 km/h (from 5.052073538536206e-05 m/s)
+2026-04-23 17:02:31,643 - infrastructure.iracing_adapter.telemetry_client - INFO - Telemetry: RPM = 875, Gear = 1, Fuel = 15.99L
+2026-04-23 17:02:31,643 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: Full snapshot - throttle=0.0%, brake=100.0%, speed=0.0 km/h, rpm=875, gear=1, fuel=15.99
+2026-04-23 17:02:31,643 - __main__ - INFO - Telemetry result:
+2026-04-23 17:02:31,643 - __main__ - INFO -   throttle: 0
+2026-04-23 17:02:31,643 - __main__ - INFO -   brake: 1
+2026-04-23 17:02:31,643 - __main__ - INFO -   steering: -0.00022741069396336872
+2026-04-23 17:02:31,644 - __main__ - INFO -   speed_kmh: 0.0001818746473873034
+2026-04-23 17:02:31,644 - __main__ - INFO -   rpm: 875.0968017578125
+2026-04-23 17:02:31,644 - __main__ - INFO -   gear: 1
+2026-04-23 17:02:31,644 - __main__ - INFO -   lap: 5
+2026-04-23 17:02:31,644 - __main__ - INFO -   lap_time: 160.93553161621094
+2026-04-23 17:02:31,644 - __main__ - INFO -   fuel_level: 15.986300468444824
+2026-04-23 17:02:31,644 - __main__ - INFO -   timestamp: 1776985351.6436555
+2026-04-23 17:02:32,144 - __main__ - INFO - 
+--- Sample 3 ---
+2026-04-23 17:02:32,144 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: iRSDK object type = <class 'irsdk.IRSDK'>
+2026-04-23 17:02:32,144 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: iRSDK object = <irsdk.IRSDK object at 0x000001CC0026F0E0>
+2026-04-23 17:02:32,144 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: Starting to fetch variables...
+2026-04-23 17:02:32,144 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Throttle'] = 0.0 (raw type: float)
+2026-04-23 17:02:32,144 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Throttle'] float value = 0.0
+2026-04-23 17:02:32,145 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Brake'] = 1.0 (raw type: float)
+2026-04-23 17:02:32,145 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Brake'] float value = 1.0
+2026-04-23 17:02:32,145 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['SteeringWheelAngle'] = -0.10233481228351593 (raw type: float)
+2026-04-23 17:02:32,145 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['SteeringWheelAngle'] float value = -0.10233481228351593
+2026-04-23 17:02:32,145 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Speed'] = 0.000109602500742767 (raw type: float)
+2026-04-23 17:02:32,145 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Speed'] float value = 0.000109602500742767
+2026-04-23 17:02:32,145 - infrastructure.iracing_adapter.telemetry_client - INFO - Telemetry: Speed raw value = 0.000109602500742767 m/s
+2026-04-23 17:02:32,145 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['RPM'] = 882.657470703125 (raw type: float)
+2026-04-23 17:02:32,145 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['RPM'] float value = 882.657470703125
+2026-04-23 17:02:32,145 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Gear'] = 1 (raw type: int)
+2026-04-23 17:02:32,145 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Gear'] converted to 1
+2026-04-23 17:02:32,145 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Lap'] = 5 (raw type: int)
+2026-04-23 17:02:32,145 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Lap'] converted to 5
+2026-04-23 17:02:32,145 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['LapCurrentLapTime'] = 161.43553161621094 (raw type: float)
+2026-04-23 17:02:32,145 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['LapCurrentLapTime'] float value = 161.43553161621094
+2026-04-23 17:02:32,145 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['FuelLevel'] = 15.98620891571045 (raw type: float)
+2026-04-23 17:02:32,145 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['FuelLevel'] float value = 15.98620891571045
+2026-04-23 17:02:32,145 - infrastructure.iracing_adapter.telemetry_client - INFO - Telemetry: Speed = 0.0 km/h (from 0.000109602500742767 m/s)
+2026-04-23 17:02:32,145 - infrastructure.iracing_adapter.telemetry_client - INFO - Telemetry: RPM = 883, Gear = 1, Fuel = 15.99L
+2026-04-23 17:02:32,145 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: Full snapshot - throttle=0.0%, brake=100.0%, speed=0.0 km/h, rpm=883, gear=1, fuel=15.99
+2026-04-23 17:02:32,145 - __main__ - INFO - Telemetry result:
+2026-04-23 17:02:32,145 - __main__ - INFO -   throttle: 0
+2026-04-23 17:02:32,145 - __main__ - INFO -   brake: 1
+2026-04-23 17:02:32,145 - __main__ - INFO -   steering: -0.00022741069396336872
+2026-04-23 17:02:32,145 - __main__ - INFO -   speed_kmh: 0.00039456900267396125
+2026-04-23 17:02:32,145 - __main__ - INFO -   rpm: 882.657470703125
+2026-04-23 17:02:32,145 - __main__ - INFO -   gear: 1
+2026-04-23 17:02:32,145 - __main__ - INFO -   lap: 5
+2026-04-23 17:02:32,145 - __main__ - INFO -   lap_time: 161.43553161621094
+2026-04-23 17:02:32,145 - __main__ - INFO -   fuel_level: 15.98620891571045
+2026-04-23 17:02:32,145 - __main__ - INFO -   timestamp: 1776985352.145337
+2026-04-23 17:02:32,646 - __main__ - INFO - 
+--- Sample 4 ---
+2026-04-23 17:02:32,646 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: iRSDK object type = <class 'irsdk.IRSDK'>
+2026-04-23 17:02:32,646 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: iRSDK object = <irsdk.IRSDK object at 0x000001CC0026F0E0>
+2026-04-23 17:02:32,646 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: Starting to fetch variables...
+2026-04-23 17:02:32,646 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Throttle'] = 0.0 (raw type: float)
+2026-04-23 17:02:32,646 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Throttle'] float value = 0.0
+2026-04-23 17:02:32,646 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Brake'] = 1.0 (raw type: float)
+2026-04-23 17:02:32,646 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Brake'] float value = 1.0
+2026-04-23 17:02:32,646 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['SteeringWheelAngle'] = -0.10233481228351593 (raw type: float)
+2026-04-23 17:02:32,646 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['SteeringWheelAngle'] float value = -0.10233481228351593
+2026-04-23 17:02:32,646 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Speed'] = 2.781417606456671e-05 (raw type: float)
+2026-04-23 17:02:32,646 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Speed'] float value = 2.781417606456671e-05
+2026-04-23 17:02:32,646 - infrastructure.iracing_adapter.telemetry_client - INFO - Telemetry: Speed raw value = 2.781417606456671e-05 m/s
+2026-04-23 17:02:32,646 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['RPM'] = 877.1129760742188 (raw type: float)
+2026-04-23 17:02:32,646 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['RPM'] float value = 877.1129760742188
+2026-04-23 17:02:32,646 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Gear'] = 1 (raw type: int)
+2026-04-23 17:02:32,646 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Gear'] converted to 1
+2026-04-23 17:02:32,646 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Lap'] = 5 (raw type: int)
+2026-04-23 17:02:32,646 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Lap'] converted to 5
+2026-04-23 17:02:32,646 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['LapCurrentLapTime'] = 161.93553161621094 (raw type: float)
+2026-04-23 17:02:32,646 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['LapCurrentLapTime'] float value = 161.93553161621094
+2026-04-23 17:02:32,646 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['FuelLevel'] = 15.986117362976074 (raw type: float)
+2026-04-23 17:02:32,646 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['FuelLevel'] float value = 15.986117362976074
+2026-04-23 17:02:32,646 - infrastructure.iracing_adapter.telemetry_client - INFO - Telemetry: Speed = 0.0 km/h (from 2.781417606456671e-05 m/s)
+2026-04-23 17:02:32,646 - infrastructure.iracing_adapter.telemetry_client - INFO - Telemetry: RPM = 877, Gear = 1, Fuel = 15.99L
+2026-04-23 17:02:32,646 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: Full snapshot - throttle=0.0%, brake=100.0%, speed=0.0 km/h, rpm=877, gear=1, fuel=15.99
+2026-04-23 17:02:32,646 - __main__ - INFO - Telemetry result:
+2026-04-23 17:02:32,646 - __main__ - INFO -   throttle: 0
+2026-04-23 17:02:32,646 - __main__ - INFO -   brake: 1
+2026-04-23 17:02:32,646 - __main__ - INFO -   steering: -0.00022741069396336872
+2026-04-23 17:02:32,646 - __main__ - INFO -   speed_kmh: 0.00010013103383244015
+2026-04-23 17:02:32,646 - __main__ - INFO -   rpm: 877.1129760742188
+2026-04-23 17:02:32,646 - __main__ - INFO -   gear: 1
+2026-04-23 17:02:32,646 - __main__ - INFO -   lap: 5
+2026-04-23 17:02:32,646 - __main__ - INFO -   lap_time: 161.93553161621094
+2026-04-23 17:02:32,646 - __main__ - INFO -   fuel_level: 15.986117362976074
+2026-04-23 17:02:32,646 - __main__ - INFO -   timestamp: 1776985352.6465254
+2026-04-23 17:02:33,146 - __main__ - INFO - 
+--- Sample 5 ---
+2026-04-23 17:02:33,147 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: iRSDK object type = <class 'irsdk.IRSDK'>
+2026-04-23 17:02:33,147 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: iRSDK object = <irsdk.IRSDK object at 0x000001CC0026F0E0>
+2026-04-23 17:02:33,147 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: Starting to fetch variables...
+2026-04-23 17:02:33,147 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Throttle'] = 0.0 (raw type: float)
+2026-04-23 17:02:33,147 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Throttle'] float value = 0.0
+2026-04-23 17:02:33,147 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Brake'] = 1.0 (raw type: float)
+2026-04-23 17:02:33,147 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Brake'] float value = 1.0
+2026-04-23 17:02:33,147 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['SteeringWheelAngle'] = -0.10233481228351593 (raw type: float)
+2026-04-23 17:02:33,147 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['SteeringWheelAngle'] float value = -0.10233481228351593
+2026-04-23 17:02:33,147 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Speed'] = 0.00010163903789361939 (raw type: float)
+2026-04-23 17:02:33,147 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Speed'] float value = 0.00010163903789361939
+2026-04-23 17:02:33,147 - infrastructure.iracing_adapter.telemetry_client - INFO - Telemetry: Speed raw value = 0.00010163903789361939 m/s
+2026-04-23 17:02:33,147 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['RPM'] = 875.5584106445312 (raw type: float)
+2026-04-23 17:02:33,147 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['RPM'] float value = 875.5584106445312
+2026-04-23 17:02:33,147 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Gear'] = 1 (raw type: int)
+2026-04-23 17:02:33,147 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Gear'] converted to 1
+2026-04-23 17:02:33,147 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Lap'] = 5 (raw type: int)
+2026-04-23 17:02:33,147 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['Lap'] converted to 5
+2026-04-23 17:02:33,147 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['LapCurrentLapTime'] = 162.43553161621094 (raw type: float)
+2026-04-23 17:02:33,147 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['LapCurrentLapTime'] float value = 162.43553161621094
+2026-04-23 17:02:33,148 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['FuelLevel'] = 15.9860258102417 (raw type: float)
+2026-04-23 17:02:33,148 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: ir['FuelLevel'] float value = 15.9860258102417
+2026-04-23 17:02:33,148 - infrastructure.iracing_adapter.telemetry_client - INFO - Telemetry: Speed = 0.0 km/h (from 0.00010163903789361939 m/s)
+2026-04-23 17:02:33,148 - infrastructure.iracing_adapter.telemetry_client - INFO - Telemetry: RPM = 876, Gear = 1, Fuel = 15.99L
+2026-04-23 17:02:33,148 - infrastructure.iracing_adapter.telemetry_client - DEBUG - Telemetry: Full snapshot - throttle=0.0%, brake=100.0%, speed=0.0 km/h, rpm=876, gear=1, fuel=15.99
+2026-04-23 17:02:33,148 - __main__ - INFO - Telemetry result:
+2026-04-23 17:02:33,148 - __main__ - INFO -   throttle: 0
+2026-04-23 17:02:33,148 - __main__ - INFO -   brake: 1
+2026-04-23 17:02:33,148 - __main__ - INFO -   steering: -0.00022741069396336872
+2026-04-23 17:02:33,148 - __main__ - INFO -   speed_kmh: 0.00036590053641702983
+2026-04-23 17:02:33,148 - __main__ - INFO -   rpm: 875.5584106445312
+2026-04-23 17:02:33,148 - __main__ - INFO -   gear: 1
+2026-04-23 17:02:33,148 - __main__ - INFO -   lap: 5
+2026-04-23 17:02:33,148 - __main__ - INFO -   lap_time: 162.43553161621094
+2026-04-23 17:02:33,148 - __main__ - INFO -   fuel_level: 15.9860258102417
+2026-04-23 17:02:33,148 - __main__ - INFO -   timestamp: 1776985353.148265
+2026-04-23 17:02:33,648 - __main__ - INFO - 
+[TEST 4] Disconnecting...
+2026-04-23 17:02:33,649 - infrastructure.iracing_adapter.telemetry_client - INFO - Telemetry disconnected
+2026-04-23 17:02:33,649 - __main__ - INFO - Disconnected
+2026-04-23 17:02:33,649 - __main__ - INFO - 
+================================================================================
+2026-04-23 17:02:33,649 - __main__ - INFO - Test complete
+2026-04-23 17:02:33,649 - __main__ - INFO - ================================================================================

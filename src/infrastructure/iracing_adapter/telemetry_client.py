@@ -166,26 +166,50 @@ class IRacingTelemetryClient:
             Dict with telemetry values, or empty dict if not connected
         """
         if not self.is_connected():
+            logger.debug("Telemetry: Not connected to iRacing")
             return {}
         
         try:
+            # Log the raw iRSDK object for debugging
+            logger.debug(f"Telemetry: iRSDK object type = {type(self._irsdk)}")
+            logger.debug(f"Telemetry: iRSDK object = {self._irsdk}")
+            
             # Safely get each variable with fallback to 0/None
             # IMPORTANT: Do NOT use 'in' operator - it triggers expensive YAML parsing!
             def safe_get(key: str, default: float = 0.0, converter=None):
                 """Safely get a value from iRSDK without checking 'in' first."""
                 try:
                     value = self._irsdk[key]
+                    logger.debug(f"Telemetry: ir['{key}'] = {value} (raw type: {type(value).__name__})")
                     if converter:
-                        return converter(value)
-                    return float(value) if value is not None else default
-                except (KeyError, TypeError, ValueError):
+                        result = converter(value)
+                        logger.debug(f"Telemetry: ir['{key}'] converted to {result}")
+                        return result
+                    converted = float(value) if value is not None else default
+                    logger.debug(f"Telemetry: ir['{key}'] float value = {converted}")
+                    return converted
+                except KeyError as e:
+                    logger.warning(f"Telemetry: ir['{key}'] - KeyError (not available in iRSDK)")
                     return default
+                except TypeError as e:
+                    logger.warning(f"Telemetry: ir['{key}'] - TypeError: {e}")
+                    return default
+                except ValueError as e:
+                    logger.warning(f"Telemetry: ir['{key}'] - ValueError: {e}")
+                    return default
+                except Exception as e:
+                    logger.error(f"Telemetry: ir['{key}'] - Unexpected error {type(e).__name__}: {e}")
+                    return default
+            
+            logger.debug("Telemetry: Starting to fetch variables...")
             
             # Get all telemetry values directly
             throttle = safe_get('Throttle', 0.0)
             brake = safe_get('Brake', 0.0)
             steering_raw = safe_get('SteeringWheelAngle', 0.0)
             speed_ms = safe_get('Speed', 0.0)  # m/s
+            logger.info(f"Telemetry: Speed raw value = {speed_ms} m/s")
+            
             rpm = safe_get('RPM', 0.0)
             gear = safe_get('Gear', 0, int)
             lap = safe_get('Lap', 0, int)
@@ -197,6 +221,9 @@ class IRacingTelemetryClient:
             brake = max(0, min(1, brake))
             steering = max(-1, min(1, steering_raw / 450.0))
             speed_kmh = speed_ms * 3.6  # Convert m/s to km/h
+            
+            logger.info(f"Telemetry: Speed = {speed_kmh:.1f} km/h (from {speed_ms} m/s)")
+            logger.info(f"Telemetry: RPM = {rpm:.0f}, Gear = {int(gear)}, Fuel = {fuel:.2f}L")
             
             telemetry = {
                 'throttle': throttle,
@@ -211,11 +238,11 @@ class IRacingTelemetryClient:
                 'timestamp': time.time()
             }
             
-            logger.debug("Telemetry: speed=%.1f km/h, rpm=%.0f, gear=%d, throttle=%.1f%%, brake=%.1f%%",
-                        speed_kmh, rpm, int(gear), throttle*100, brake*100)
+            logger.debug("Telemetry: Full snapshot - throttle=%.1f%%, brake=%.1f%%, speed=%.1f km/h, rpm=%.0f, gear=%d, fuel=%.2f",
+                        throttle*100, brake*100, speed_kmh, rpm, int(gear), fuel)
             
             return telemetry
             
         except Exception as e:
-            logger.debug("Telemetry read error: %s", str(e))
+            logger.exception("Telemetry: Critical error reading telemetry: %s", str(e))
             return {}
