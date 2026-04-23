@@ -34,9 +34,11 @@ The dashboard has been redesigned with a **fixed, non-scrolling layout** that di
 ## Section Details
 
 ### 1. 📊 SESSION DATA (6 rows)
+
 **Purpose**: Session-level information that rarely changes
 
 **Fields**:
+
 - **Track**: Circuit name (e.g., "Laguna Seca", "---" if unavailable)
 - **Car**: Vehicle name (e.g., "Porsche 911 GT3", "---" if unavailable)
 - **Session**: Session type (e.g., "Offline Testing", "Practice", "Qualifying", "Race")
@@ -47,9 +49,11 @@ The dashboard has been redesigned with a **fixed, non-scrolling layout** that di
 ---
 
 ### 2. 🔄 STINT LAP HISTORY (10 rows)
+
 **Purpose**: Track lap performance throughout the stint
 
 **Columns**:
+
 - **Lap**: Lap number (colored magenta)
 - **Time**: Lap time in seconds (formatted: XXX.XXXs)
 - **Delta**: Time difference vs best lap
@@ -65,14 +69,16 @@ The dashboard has been redesigned with a **fixed, non-scrolling layout** that di
 ---
 
 ### 3. ⚡ CURRENT STINT (8 rows)
+
 **Purpose**: Real-time telemetry from the current lap
 
 **Fields**:
+
 - **Speed**: Current vehicle speed in km/h
   - <50 km/h: 🟡 Yellow
   - 50-150 km/h: 🟢 Green
   - 150-200 km/h: 🔵 Cyan
-  - >200 km/h: 🔴 Red (bold)
+  - > 200 km/h: 🔴 Red (bold)
 
 - **RPM**: Engine revolutions per minute (yellow)
 
@@ -107,12 +113,14 @@ The dashboard has been redesigned with a **fixed, non-scrolling layout** that di
 ## Key Improvements
 
 ### ✅ No Layout Flicker
+
 - The layout structure is created **once** on `start()`
 - Only the **content** of each section updates
 - No redrawing of panels, borders, or table structures
 - Results in smooth, flicker-free updates
 
 ### ✅ Fixed Size Allocation
+
 - Header: 3 rows
 - Session Data: 6 rows
 - Stint Lap History: 10 rows
@@ -120,6 +128,7 @@ The dashboard has been redesigned with a **fixed, non-scrolling layout** that di
 - **Total: ~30 rows** - fits on most terminal windows
 
 ### ✅ Clear Visual Separation
+
 - Each section has distinct borders and colors
 - Green border: Session Data
 - Magenta border: Stint Lap History
@@ -127,6 +136,7 @@ The dashboard has been redesigned with a **fixed, non-scrolling layout** that di
 - Cyan border: Header
 
 ### ✅ Performance
+
 - No Python table recreation on each update
 - Direct content replacement
 - Minimal CPU usage
@@ -137,7 +147,9 @@ The dashboard has been redesigned with a **fixed, non-scrolling layout** that di
 ## Usage
 
 ### In Application
+
 The dashboard automatically starts when iRacing connects:
+
 ```python
 dashboard = LiveRacingDashboard(console)
 dashboard.start()
@@ -152,7 +164,9 @@ dashboard.stop()
 ```
 
 ### Test Layout
+
 To see the dashboard layout without iRacing:
+
 ```bash
 python test_dashboard_layout.py
 ```
@@ -163,19 +177,19 @@ This runs a 12-second simulation with sample data updating smoothly.
 
 ## Color Scheme
 
-| Element | Color | Meaning |
-|---------|-------|---------|
-| Speed <50 | Yellow | Slow |
-| Speed 50-150 | Green | Optimal |
-| Speed 150-200 | Cyan | High |
-| Speed >200 | Red Bold | Danger |
-| Track/Car | Green | Available |
-| Best Lap | Green Bold | Best |
-| Delta | Yellow | Time loss |
-| RPM | Yellow | Active |
-| Throttle | Cyan | Input |
-| Brake | Red | Braking |
-| Fuel | Yellow | Consumption |
+| Element       | Color      | Meaning     |
+| ------------- | ---------- | ----------- |
+| Speed <50     | Yellow     | Slow        |
+| Speed 50-150  | Green      | Optimal     |
+| Speed 150-200 | Cyan       | High        |
+| Speed >200    | Red Bold   | Danger      |
+| Track/Car     | Green      | Available   |
+| Best Lap      | Green Bold | Best        |
+| Delta         | Yellow     | Time loss   |
+| RPM           | Yellow     | Active      |
+| Throttle      | Cyan       | Input       |
+| Brake         | Red        | Braking     |
+| Fuel          | Yellow     | Consumption |
 
 ---
 

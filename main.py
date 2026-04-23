@@ -112,6 +112,10 @@ def main():
                 if session_info:
                     dashboard.update_session_info(session_info)
                 
+                # IMPORTANT: Call refresh() ONCE per cycle to update display without scroll
+                # Do NOT call refresh in each update_* method
+                dashboard.refresh()
+                
                 # Update at 2Hz for smooth visuals
                 time.sleep(0.5)
             else:

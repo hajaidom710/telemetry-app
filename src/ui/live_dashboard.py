@@ -23,7 +23,6 @@ class LiveRacingDashboard:
         """Initialize the live dashboard."""
         self.console = console or Console()
         self._live: Optional[Live] = None
-        self._layout: Optional[Layout] = None
         self._session_info: Dict[str, Any] = {}
         self._current_lap_data: Dict[str, Any] = {}
         self._lap_history = []  # Track laps in current stint
@@ -31,12 +30,12 @@ class LiveRacingDashboard:
     
     def start(self) -> Live:
         """Start the live dashboard with fixed structure."""
-        # Create layout ONCE with fixed structure
-        self._layout = self._create_layout()
-        self._live = Live(self._layout, console=self.console, refresh_per_second=2)
+        # Create initial layout
+        layout = self._create_layout()
+        self._live = Live(layout, console=self.console, refresh_per_second=2)
         self._live.start()
         self._connected = True
-        logger.info("Dashboard started with fixed layout structure")
+        logger.info("Dashboard started - call refresh() to update")
         return self._live
     
     def stop(self):
@@ -46,17 +45,15 @@ class LiveRacingDashboard:
             self._connected = False
     
     def update_session_info(self, session_info: Dict[str, Any]):
-        """Update session information."""
+        """Update session information - ONLY stores data, doesn't trigger redraw."""
         self._session_info = session_info
-        self._update_display()
     
     def update_telemetry(self, telemetry: Dict[str, Any]):
-        """Update live telemetry data."""
+        """Update live telemetry data - ONLY stores data, doesn't trigger redraw."""
         self._current_lap_data = telemetry
-        self._update_display()
     
     def add_lap(self, lap_number: int, lap_time: float, phase: str = ""):
-        """Record a completed lap."""
+        """Record a completed lap - ONLY stores data, doesn't trigger redraw."""
         self._lap_history.append({
             'lap': lap_number,
             'time': lap_time,
@@ -65,18 +62,22 @@ class LiveRacingDashboard:
         # Keep only last 10 laps for display
         if len(self._lap_history) > 10:
             self._lap_history.pop(0)
+    
+    def refresh(self):
+        """Explicitly refresh the display - call this ONCE per update cycle, not on each data update.
+        
+        This ensures the UI is rebuilt only once, preventing scroll issues.
+        """
         self._update_display()
     
     def _update_display(self):
-        """Update only the content within the fixed layout structure."""
-        if not self._live or not self._connected or not self._layout:
+        """Rebuild and update the entire layout at once."""
+        if not self._live or not self._connected:
             return
         
-        # Update each section with new content - structure stays the same
-        self._layout["header"].update(self._create_header())
-        self._layout["session_data"].update(self._create_session_data())
-        self._layout["stint_history"].update(self._create_stint_lap_history())
-        self._layout["current_stint"].update(self._create_current_stint_telemetry())
+        # Rebuild the ENTIRE layout with current data and update Live ONCE
+        layout = self._create_layout()
+        self._live.update(layout)
     
     def _create_layout(self) -> Layout:
         """Create the FIXED main dashboard layout with 3 sections."""
