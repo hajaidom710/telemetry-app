@@ -1,4 +1,7 @@
 import time
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 class IRacingTelemetryClient:
@@ -14,14 +17,22 @@ class IRacingTelemetryClient:
         try:
             import irsdk
             
+            logger.info("Attempting to connect to iRacing telemetry...")
             self._irsdk = irsdk.IRSDK()
             # startup() is required to initialize connection
             if not self._irsdk.startup():
+                logger.warning("iRSDK startup failed - iRacing may not be running")
                 self._irsdk = None
                 return False
             
-            return self._irsdk.is_initialized and self._irsdk.is_connected
-        except Exception:
+            is_ready = self._irsdk.is_initialized and self._irsdk.is_connected
+            if is_ready:
+                logger.info("✓ Telemetry connection successful")
+            else:
+                logger.warning("iRSDK initialized but not connected")
+            return is_ready
+        except Exception as e:
+            logger.error("Failed to connect to telemetry: %s", str(e))
             self._irsdk = None
             return False
     
@@ -30,8 +41,9 @@ class IRacingTelemetryClient:
         if self._irsdk:
             try:
                 self._irsdk.shutdown()
-            except Exception:
-                pass
+                logger.info("Telemetry disconnected")
+            except Exception as e:
+                logger.debug("Error during telemetry shutdown: %s", str(e))
             self._irsdk = None
     
     def is_connected(self) -> bool:
@@ -70,6 +82,7 @@ class IRacingTelemetryClient:
                 'fuel_level': self._irsdk['FuelLevel'],
                 'timestamp': time.time()
             }
-        except (KeyError, TypeError, AttributeError):
+        except (KeyError, TypeError, AttributeError) as e:
             # Variables not available - session may not be active
+            logger.debug("Telemetry data unavailable: %s", str(e))
             return {}

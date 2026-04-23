@@ -9,6 +9,7 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.text import Text
 from rich.table import Table
+from src.shared.logging_config import configure_logging
 from src.infrastructure.iracing_monitor import IRacingSessionMonitor
 from src.features.lap_stabilization.application.lap_analysis_service import (
     LapAnalysisService,
@@ -18,6 +19,9 @@ from src.features.lap_stabilization.ui.display import LapStabilizationDisplay
 
 def main():
     """Application entry point with iRacing session monitoring."""
+    # Initialize logging (checks DEBUG env variable)
+    configure_logging()
+    
     console = Console()
     
     # Welcome header

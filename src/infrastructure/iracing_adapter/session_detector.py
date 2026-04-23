@@ -1,6 +1,9 @@
 from enum import Enum
 from threading import Thread
 import time
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 class SessionStatus(Enum):
@@ -33,6 +36,7 @@ class IRacingSessionDetector:
             on_disconnected: Callback when session ends
         """
         if self._running:
+            logger.debug("Detection already running, skipping start")
             return
         
         self._on_connected_callback = on_connected
@@ -40,6 +44,7 @@ class IRacingSessionDetector:
         self._running = True
         self._detection_thread = Thread(target=self._detection_loop, daemon=True)
         self._detection_thread.start()
+        logger.info("iRacing session detector started (checking every %.1fs)", self.DETECTION_INTERVAL)
     
     def stop(self):
         """Stop background detection thread."""
@@ -47,8 +52,12 @@ class IRacingSessionDetector:
         if self._detection_thread:
             self._detection_thread.join(timeout=2.0)
         if self._irsdk:
-            self._irsdk.shutdown()
+            try:
+                self._irsdk.shutdown()
+            except Exception:
+                pass
             self._irsdk = None
+        logger.info("iRacing session detector stopped")
     
     def get_status(self) -> SessionStatus:
         """Get current connection status."""
@@ -64,20 +73,24 @@ class IRacingSessionDetector:
                 if is_connected and not self._was_connected:
                     self._status = SessionStatus.CONNECTED
                     self._was_connected = True
+                    logger.info("✓ iRacing session CONNECTED")
                     if self._on_connected_callback:
                         self._on_connected_callback()
                 
                 elif not is_connected and self._was_connected:
                     self._status = SessionStatus.DISCONNECTED
                     self._was_connected = False
+                    logger.info("✗ iRacing session DISCONNECTED")
                     if self._on_disconnected_callback:
                         self._on_disconnected_callback()
                 
                 elif not is_connected:
                     self._status = SessionStatus.DISCONNECTED
+                    logger.debug("Waiting for iRacing session...")
                 
             except Exception as e:
                 self._status = SessionStatus.ERROR
+                logger.exception("Error in detection loop: %s", str(e))
             
             time.sleep(self.DETECTION_INTERVAL)
     
@@ -88,14 +101,22 @@ class IRacingSessionDetector:
             
             # Initialize iRSDK if not already done
             if self._irsdk is None:
+                logger.debug("Initializing iRSDK connection...")
                 self._irsdk = irsdk.IRSDK()
                 if not self._irsdk.startup():
+                    logger.debug("iRSDK startup failed - iRacing may not be running")
                     self._irsdk = None
                     return False
+                logger.debug("iRSDK initialized successfully")
             
             # Check if connected (property check with proper iRacing state)
-            return self._irsdk.is_initialized and self._irsdk.is_connected
-        except Exception:
+            is_ready = self._irsdk.is_initialized and self._irsdk.is_connected
+            if is_ready:
+                logger.debug("iRacing ready (initialized=%s, connected=%s)", 
+                           self._irsdk.is_initialized, self._irsdk.is_connected)
+            return is_ready
+        except Exception as e:
+            logger.debug("Exception checking iRacing: %s", str(e))
             if self._irsdk:
                 try:
                     self._irsdk.shutdown()

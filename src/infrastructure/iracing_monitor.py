@@ -1,5 +1,6 @@
 """High-level orchestrator for iRacing session monitoring and telemetry streaming."""
 
+import logging
 from src.infrastructure.iracing_adapter import (
     IRacingSessionDetector,
     IRacingTelemetryClient,
@@ -7,12 +8,15 @@ from src.infrastructure.iracing_adapter import (
     SessionStatus,
 )
 
+logger = logging.getLogger(__name__)
+
 
 class IRacingSessionMonitor:
     """Orchestrates session detection and telemetry streaming."""
     
     def __init__(self):
         """Initialize the session monitor."""
+        logger.debug("Initializing IRacingSessionMonitor")
         self._detector = IRacingSessionDetector()
         self._telemetry_client = IRacingTelemetryClient()
         self._converter = TelemetryConverter()
@@ -28,12 +32,14 @@ class IRacingSessionMonitor:
             on_disconnected: Callback when session disconnects
         """
         if self._is_running:
+            logger.debug("Monitor already running")
             return
         
         self._is_running = True
         self._on_connected_callback = on_connected
         self._on_disconnected_callback = on_disconnected
         
+        logger.info("Starting iRacing session monitor...")
         # Start detector with internal callbacks
         self._detector.start(
             on_connected=self._on_session_connected,
@@ -46,6 +52,7 @@ class IRacingSessionMonitor:
             return
         
         self._is_running = False
+        logger.info("Stopping iRacing session monitor")
         self._detector.stop()
         self._telemetry_client.disconnect()
     
@@ -82,6 +89,7 @@ class IRacingSessionMonitor:
     
     def _on_session_connected(self):
         """Internal callback when session is detected."""
+        logger.info("Session detected - connecting telemetry client")
         # Connect telemetry client
         self._telemetry_client.connect()
         
@@ -91,6 +99,7 @@ class IRacingSessionMonitor:
     
     def _on_session_disconnected(self):
         """Internal callback when session ends."""
+        logger.info("Session ended - disconnecting telemetry")
         # Disconnect telemetry client
         self._telemetry_client.disconnect()
         
