@@ -3,11 +3,13 @@
 ## The Real Problem (Not What We Thought)
 
 ### What We Tried First (Didn't Work)
+
 - ❌ Separating data updates from display refresh (helped a bit, but scroll still happened)
 - ❌ Calling `_update_display()` only once per cycle (still scroll)
 - ❌ Various optimization patterns (still scroll)
 
 ### Why It Still Scrolled
+
 ```python
 # This LOOKS right but CAUSES scroll:
 def _update_display(self):
@@ -29,12 +31,13 @@ Rich `Live` maintains state about a layout. When you call `live.update()` with a
 4. **Result: Visible scroll/flicker**
 
 ### Example of the Problem
+
 ```python
 # Iteration 1
 layout1 = Layout()  # Object ID: 0x123
 live.update(layout1)  # ✓ Renders fine
 
-# Iteration 2  
+# Iteration 2
 layout2 = Layout()  # Object ID: 0x456 (DIFFERENT OBJECT)
 live.update(layout2)  # ✗ SCROLL! "Structure changed"
 
@@ -57,7 +60,7 @@ class Dashboard:
         self._layout.split_column(...)
         self._live = Live(self._layout, ...)
         self._live.start()
-    
+
     # During updates (many times)
     def refresh(self):
         # Update content WITHIN the same layout object
@@ -67,6 +70,7 @@ class Dashboard:
 ```
 
 **Key differences:**
+
 ```python
 # ❌ WRONG - New layout each time
 def update():
@@ -104,6 +108,7 @@ Rich Live doesn't need `live.update()` to be called if the layout object stays t
 ## The Complete Fix
 
 ### Before (Scrolling)
+
 ```python
 class Dashboard:
     def start(self):
@@ -111,20 +116,21 @@ class Dashboard:
         self._live = Live(layout, ...)
         self._live.start()
         # layout object lost after method ends!
-    
+
     def refresh(self):
         layout = self._create_layout()  # NEW object each time!
         self._live.update(layout)       # ← SCROLL happens here
 ```
 
 ### After (No Scroll)
+
 ```python
 class Dashboard:
     def start(self):
         self._layout = self._create_fixed_layout()  # ← SAVE IT
         self._live = Live(self._layout, ...)
         self._live.start()
-    
+
     def refresh(self):
         # Update content WITHIN same layout
         self._layout["header"].update(self._create_header())
@@ -137,18 +143,19 @@ class Dashboard:
 
 ## Code Changes Summary
 
-| Component | Before | After |
-|-----------|--------|-------|
-| `start()` | Create layout, pass to Live | Create layout, **save** to `self._layout` |
-| `refresh()` | Create new layout, call `live.update()` | Update sublayout content **in place** |
-| Layout reference | Discarded after `start()` | Persistent throughout lifetime |
-| Object ID | Changes every refresh | Same throughout |
+| Component        | Before                                  | After                                     |
+| ---------------- | --------------------------------------- | ----------------------------------------- |
+| `start()`        | Create layout, pass to Live             | Create layout, **save** to `self._layout` |
+| `refresh()`      | Create new layout, call `live.update()` | Update sublayout content **in place**     |
+| Layout reference | Discarded after `start()`               | Persistent throughout lifetime            |
+| Object ID        | Changes every refresh                   | Same throughout                           |
 
 ---
 
 ## Key Insights
 
 ### 1. Layout Objects Are Not Throwaway
+
 ```python
 # ❌ Don't do this:
 layout = create_layout()
@@ -161,6 +168,7 @@ live = Live(self.layout)
 ```
 
 ### 2. Content vs Structure
+
 ```python
 # These are DIFFERENT operations:
 
@@ -175,6 +183,7 @@ self.layout["section"].update(new_content)  # Same structure
 ```
 
 ### 3. Rich Tracks Layout Identity
+
 ```python
 # Rich remembers:
 # "I'm showing layout object 0xABC123"
@@ -190,11 +199,13 @@ self.layout["section"].update(new_content)  # Same structure
 ## Testing
 
 Run the test to verify no scroll occurs:
+
 ```bash
 python test_no_scroll.py
 ```
 
 Watch the screen for 10 seconds:
+
 - ✅ **No scroll** = Fix working (layout updates only)
 - ❌ **Scroll happens** = Issue not fixed (layout recreated)
 
@@ -205,6 +216,7 @@ Watch the screen for 10 seconds:
 This is a common issue when using Rich for real-time displays:
 
 **Rule**: Create layout structure once, update content repeatedly
+
 - **Layout object**: Create once, reuse forever
 - **Content (Panels, Tables)**: Recreate each refresh
 - **Live.update()**: Call only if structure changes
@@ -223,7 +235,7 @@ class RealtimeDisplay:
         self.layout = Layout()
         self.layout.split_column(...)
         Live(self.layout).start()  # Pass SAME object forever
-    
+
     def update(self):
         # Update content, NOT structure
         self.layout["section1"].update(Panel("New Data"))

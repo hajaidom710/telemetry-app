@@ -4,11 +4,14 @@ Provides a simple, production-ready logging setup with:
 - Timestamps and log levels
 - Real-time console output
 - Configurable debug mode via DEBUG env variable
+- In-memory log buffer for dashboard display
+- Event system for real-time log display updates
 """
 
 import logging
 import os
-from typing import Optional
+from typing import Optional, Callable
+from collections import deque
 
 
 class ColoredFormatter(logging.Formatter):
@@ -34,6 +37,62 @@ class ColoredFormatter(logging.Formatter):
         formatted_message = f"[{timestamp}] [{color}{levelname}{self.RESET}] {record.name}: {record.getMessage()}"
         
         return formatted_message
+
+
+class MemoryLogHandler(logging.Handler):
+    """Handler that stores log records in a in-memory circular buffer for dashboard display.
+    
+    Supports event callbacks when new logs arrive for real-time dashboard updates.
+    """
+    
+    def __init__(self, max_records: int = 50):
+        """Initialize the memory log handler.
+        
+        Args:
+            max_records: Maximum number of log records to keep in memory
+        """
+        super().__init__()
+        self.records = deque(maxlen=max_records)
+        self.formatter = logging.Formatter(
+            fmt='[%(asctime)s] [%(levelname)s] %(name)s: %(message)s',
+            datefmt='%H:%M:%S'
+        )
+        self._on_new_log: Optional[Callable[[str], None]] = None
+    
+    def set_on_new_log(self, callback: Callable[[str], None]):
+        """Set a callback function to be called when a new log arrives.
+        
+        Args:
+            callback: Function that takes log message string as argument
+        """
+        self._on_new_log = callback
+    
+    def emit(self, record: logging.LogRecord):
+        """Add a log record to the buffer and trigger callback if set."""
+        try:
+            msg = self.format(record)
+            self.records.append(msg)
+            # Trigger callback if one is set
+            if self._on_new_log:
+                self._on_new_log(msg)
+        except Exception:
+            self.handleError(record)
+    
+    def get_logs(self) -> list:
+        """Get all stored logs as a list."""
+        return list(self.records)
+
+
+# Global memory handler instance for dashboard access
+_memory_handler: Optional[MemoryLogHandler] = None
+
+
+def get_memory_handler() -> MemoryLogHandler:
+    """Get the global memory log handler instance."""
+    global _memory_handler
+    if _memory_handler is None:
+        _memory_handler = MemoryLogHandler()
+    return _memory_handler
 
 
 def configure_logging(debug: Optional[bool] = None) -> logging.Logger:
@@ -63,8 +122,12 @@ def configure_logging(debug: Optional[bool] = None) -> logging.Logger:
     console_handler = logging.StreamHandler()
     console_handler.setLevel(level)
     console_handler.setFormatter(ColoredFormatter())
-    
     root_logger.addHandler(console_handler)
+    
+    # Memory handler for dashboard (captures all logs regardless of console level)
+    memory_handler = get_memory_handler()
+    memory_handler.setLevel(logging.DEBUG)  # Capture DEBUG and above for dashboard
+    root_logger.addHandler(memory_handler)
     
     # Log initialization
     root_logger.info(f"Logging initialized (DEBUG={debug})")

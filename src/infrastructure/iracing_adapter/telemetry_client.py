@@ -59,7 +59,6 @@ class IRacingTelemetryClient:
             Dict with keys: track_name, car_name, session_type, laps_completed
         """
         if not self.is_connected():
-            logger.debug("Session info: not connected")
             return {}
         
         try:
@@ -79,16 +78,13 @@ class IRacingTelemetryClient:
                 'session_type': 'Unknown',
                 'laps_completed': int(safe_get_telem('Lap', 0))
             }
-            logger.debug("Session info: base info initialized, laps=%d", info['laps_completed'])
             
             # Try to get SessionInfo only if really needed (expensive YAML parse)
             try:
                 # This will trigger YAML parsing - only do it once
                 session_data = self._irsdk['SessionInfo']
-                logger.debug("Session info: SessionInfo retrieved")
                 
                 if not isinstance(session_data, dict):
-                    logger.debug("Session info: SessionInfo is not a dict")
                     return info
                 
                 # Extract session type from Sessions array if available
@@ -99,7 +95,6 @@ class IRacingTelemetryClient:
                         session_type = current_session.get('SessionType')
                         if session_type:
                             info['session_type'] = str(session_type)
-                            logger.debug("Session info: SessionType=%s", session_type)
                 
                 # Try to extract track info
                 weekend_info = session_data.get('WeekendInfo')
@@ -107,7 +102,6 @@ class IRacingTelemetryClient:
                     track = weekend_info.get('TrackName')
                     if track:
                         info['track_name'] = str(track).split('\\')[-1]
-                        logger.debug("Session info: Track=%s", track)
                 
                 # Try to extract driver/car info
                 driver_info = session_data.get('DriverInfo')
@@ -115,18 +109,14 @@ class IRacingTelemetryClient:
                     car_name = driver_info.get('DriverCarName')
                     if car_name:
                         info['car_name'] = str(car_name).split('\\')[-1]
-                        logger.debug("Session info: Car=%s", car_name)
             
-            except Exception as e:
+            except Exception:
                 # SessionInfo parsing failed - continue with defaults
-                logger.debug("Session info: SessionInfo unavailable: %s", str(e))
+                pass
             
-            logger.debug("Session info: Final - track=%s, car=%s, type=%s, laps=%d",
-                       info['track_name'], info['car_name'], info['session_type'], info['laps_completed'])
             return info
             
-        except Exception as e:
-            logger.debug("Session info: Error: %s", str(e))
+        except Exception:
             return {
                 'track_name': '---',
                 'car_name': '---',
@@ -160,71 +150,70 @@ class IRacingTelemetryClient:
             return default
     
     def get_telemetry(self) -> dict:
-        """Get current telemetry data using iRSDK dict interface.
-        
-        Returns:
-            Dict with telemetry values, or empty dict if not connected
-        """
+        """Get current telemetry data including damage and tire info."""
         if not self.is_connected():
-            logger.debug("Telemetry: Not connected to iRacing")
             return {}
         
         try:
-            # Log the raw iRSDK object for debugging
-            logger.debug(f"Telemetry: iRSDK object type = {type(self._irsdk)}")
-            logger.debug(f"Telemetry: iRSDK object = {self._irsdk}")
-            
-            # Safely get each variable with fallback to 0/None
-            # IMPORTANT: Do NOT use 'in' operator - it triggers expensive YAML parsing!
             def safe_get(key: str, default: float = 0.0, converter=None):
                 """Safely get a value from iRSDK without checking 'in' first."""
                 try:
                     value = self._irsdk[key]
-                    logger.debug(f"Telemetry: ir['{key}'] = {value} (raw type: {type(value).__name__})")
                     if converter:
-                        result = converter(value)
-                        logger.debug(f"Telemetry: ir['{key}'] converted to {result}")
-                        return result
-                    converted = float(value) if value is not None else default
-                    logger.debug(f"Telemetry: ir['{key}'] float value = {converted}")
-                    return converted
-                except KeyError as e:
-                    logger.warning(f"Telemetry: ir['{key}'] - KeyError (not available in iRSDK)")
+                        return converter(value)
+                    return float(value) if value is not None else default
+                except (KeyError, TypeError, ValueError):
                     return default
-                except TypeError as e:
-                    logger.warning(f"Telemetry: ir['{key}'] - TypeError: {e}")
-                    return default
-                except ValueError as e:
-                    logger.warning(f"Telemetry: ir['{key}'] - ValueError: {e}")
-                    return default
-                except Exception as e:
-                    logger.error(f"Telemetry: ir['{key}'] - Unexpected error {type(e).__name__}: {e}")
+                except Exception:
                     return default
             
-            logger.debug("Telemetry: Starting to fetch variables...")
-            
-            # Get all telemetry values directly
+            # EXISTING TELEMETRY
             throttle = safe_get('Throttle', 0.0)
             brake = safe_get('Brake', 0.0)
             steering_raw = safe_get('SteeringWheelAngle', 0.0)
             speed_ms = safe_get('Speed', 0.0)  # m/s
-            logger.info(f"Telemetry: Speed raw value = {speed_ms} m/s")
-            
             rpm = safe_get('RPM', 0.0)
             gear = safe_get('Gear', 0, int)
             lap = safe_get('Lap', 0, int)
             lap_time = safe_get('LapCurrentLapTime', -1.0)
             fuel = safe_get('FuelLevel', 0.0)
             
-            # Normalize values to expected ranges
             throttle = max(0, min(1, throttle))
             brake = max(0, min(1, brake))
             steering = max(-1, min(1, steering_raw / 450.0))
-            speed_kmh = speed_ms * 3.6  # Convert m/s to km/h
+            speed_kmh = speed_ms * 3.6
             
-            logger.info(f"Telemetry: Speed = {speed_kmh:.1f} km/h (from {speed_ms} m/s)")
-            logger.info(f"Telemetry: RPM = {rpm:.0f}, Gear = {int(gear)}, Fuel = {fuel:.2f}L")
+            # NEW: DAMAGE DATA
+            damage = {
+                'front_wing': max(0, min(100, safe_get('FrontWingDamage', 0.0))),
+                'rear_wing': max(0, min(100, safe_get('RearWingDamage', 0.0))),
+                'body': max(0, min(100, safe_get('BodyDamage', 0.0))),
+                'suspension': max(0, min(100, safe_get('SuspensionDamage', 0.0))),
+                'engine': max(0, min(100, safe_get('EngineDamage', 0.0))),
+                'gearbox': max(0, min(100, safe_get('GearboxDamage', 0.0)))
+            }
             
+            # NEW: TIRE DATA
+            tire_data = {
+                'FL': {
+                    'wear': max(0, min(100, safe_get('TireWear_FL', 0.0))),
+                    'temp': max(0, safe_get('TireTemp_FL', 0.0))
+                },
+                'FR': {
+                    'wear': max(0, min(100, safe_get('TireWear_FR', 0.0))),
+                    'temp': max(0, safe_get('TireTemp_FR', 0.0))
+                },
+                'RL': {
+                    'wear': max(0, min(100, safe_get('TireWear_RL', 0.0))),
+                    'temp': max(0, safe_get('TireTemp_RL', 0.0))
+                },
+                'RR': {
+                    'wear': max(0, min(100, safe_get('TireWear_RR', 0.0))),
+                    'temp': max(0, safe_get('TireTemp_RR', 0.0))
+                }
+            }
+            
+            # BUILD COMPLETE TELEMETRY
             telemetry = {
                 'throttle': throttle,
                 'brake': brake,
@@ -235,11 +224,10 @@ class IRacingTelemetryClient:
                 'lap': int(lap),
                 'lap_time': lap_time,
                 'fuel_level': fuel,
-                'timestamp': time.time()
+                'timestamp': time.time(),
+                'damage': damage,
+                'tire_data': tire_data
             }
-            
-            logger.debug("Telemetry: Full snapshot - throttle=%.1f%%, brake=%.1f%%, speed=%.1f km/h, rpm=%.0f, gear=%d, fuel=%.2f",
-                        throttle*100, brake*100, speed_kmh, rpm, int(gear), fuel)
             
             return telemetry
             

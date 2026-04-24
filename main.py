@@ -62,7 +62,10 @@ def main():
     monitor = IRacingSessionMonitor()
     dashboard = LiveRacingDashboard(console)
     
+    # Start dashboard immediately with initial state
+    dashboard.start()
     dashboard_active = False
+    last_lap_number = -1  # Track last lap to detect new lap crossing
     
     def on_iracing_connected():
         """Callback when iRacing session starts."""
@@ -72,18 +75,30 @@ def main():
         # Reduce log noise - switch to INFO level during active session
         logging.getLogger("src.infrastructure.iracing_adapter.session_detector").setLevel(logging.INFO)
         
-        # Start the live dashboard
-        dashboard.start()
         dashboard_active = True
+        
+        # IMPORTANT: Initialize session data ONCE when connected
+        # This caches the session panel and avoids recalculation
+        session_info = monitor.get_session_info()
+        session_info['status'] = '🟢 Conectado'
+        dashboard.init_session(session_info)
     
     def on_iracing_disconnected():
         """Callback when iRacing session ends."""
-        nonlocal dashboard_active
+        nonlocal dashboard_active, last_lap_number
         logger.info("⏹️ iRacing session ended")
         
-        # Stop dashboard and restore DEBUG logging if enabled
-        dashboard.stop()
         dashboard_active = False
+        last_lap_number = -1  # Reset lap tracking
+        
+        # Update dashboard to show disconnected status
+        dashboard.update_session_data_live({
+            'status': '❌ Desconectado',
+            'track_name': '---',
+            'car_name': '---',
+            'session_type': '---',
+            'laps_completed': 0
+        })
         
         # Restore DEBUG level if it was enabled
         if logger.level == logging.DEBUG:
@@ -99,29 +114,59 @@ def main():
         on_disconnected=on_iracing_disconnected
     )
     
-    # Main monitoring loop
+    # Main monitoring loop with independent update timers
     try:
+        last_header_update = time.time()
+        last_session_update = time.time()
+        base_cycle_time = 0.2  # Base cycle: 5 Hz (200ms) for smooth telemetry updates
+        
         while True:
             if dashboard_active:
-                # Update dashboard with live telemetry
+                current_time = time.time()
+                
+                # Get latest telemetry and session info
                 telemetry = monitor.get_telemetry()
                 session_info = monitor.get_session_info()
                 
+                # === UPDATE SESSION DATA (every 0.5s) ===
+                if current_time - last_session_update >= 0.5:
+                    if session_info:
+                        session_info['status'] = '🟢 Conectado'
+                        dashboard.update_session_data_live(session_info)
+                    last_session_update = current_time
+                
+                # === UPDATE HEADER (every 1.0s) ===
+                if current_time - last_header_update >= 1.0:
+                    dashboard.refresh_header()
+                    last_header_update = current_time
+                
+                # === DETECT LAP COMPLETION (real-time) ===
                 if telemetry:
+                    # Update telemetry data (only stores, no display update)
                     dashboard.update_telemetry(telemetry)
-                if session_info:
-                    dashboard.update_session_info(session_info)
+                    
+                    # IMPORTANT: Detect lap completion
+                    current_lap = telemetry.get('lap', -1)
+                    lap_time = telemetry.get('lap_time', 0)
+                    
+                    if current_lap > last_lap_number and lap_time > 0:
+                        # New lap detected
+                        logger.info(f"🏁 Lap {current_lap} completed: {lap_time:.3f}s")
+                        dashboard.add_lap(current_lap, lap_time, phase="RACE")
+                        last_lap_number = current_lap
                 
-                # IMPORTANT: Call refresh() ONCE per cycle to update display without scroll
-                # Do NOT call refresh in each update_* method
-                dashboard.refresh()
+                # === UPDATE CURRENT STINT (real-time, every 0.2s) ===
+                # Telemetry is always updated in real-time for smooth visualization
+                dashboard.refresh_current_stint()
                 
-                # Update at 2Hz for smooth visuals
-                time.sleep(0.5)
+                # === UPDATE LOGS (event-driven via callback) ===
+                # Logs are updated only when new ones arrive, not on every cycle
+                dashboard.refresh_logs()
+                
+                # === SLEEP FOR SMOOTH 5Hz TELEMETRY UPDATES ===
+                time.sleep(base_cycle_time)
             else:
-                # Not connected - show status line
-                status = monitor.get_status()
-                console.print(f"[dim]{status}[/dim]", end="\r")
+                # Not connected - wait silently without printing to avoid spam
                 time.sleep(1)
             
     except KeyboardInterrupt:
