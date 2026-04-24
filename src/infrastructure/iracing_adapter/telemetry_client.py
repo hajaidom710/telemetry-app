@@ -56,7 +56,7 @@ class IRacingTelemetryClient:
         """Get current session info in a friendly format.
         
         Returns:
-            Dict with keys: track_name, car_name, session_type, laps_completed
+            Dict with keys: track_name, car_name, session_type, laps_completed, driver_name
         """
         if not self.is_connected():
             return {}
@@ -75,6 +75,7 @@ class IRacingTelemetryClient:
             info = {
                 'track_name': '---',
                 'car_name': '---',
+                'driver_name': '---',
                 'session_type': 'Unknown',
                 'laps_completed': int(safe_get_telem('Lap', 0))
             }
@@ -96,19 +97,32 @@ class IRacingTelemetryClient:
                         if session_type:
                             info['session_type'] = str(session_type)
                 
-                # Try to extract track info
+                # Try to extract track info from WeekendInfo
                 weekend_info = session_data.get('WeekendInfo')
                 if isinstance(weekend_info, dict):
                     track = weekend_info.get('TrackName')
                     if track:
-                        info['track_name'] = str(track).split('\\')[-1]
+                        # Clean up path separators
+                        track_clean = str(track).replace('\\', '/').split('/')[-1].strip()
+                        if track_clean:
+                            info['track_name'] = track_clean
                 
-                # Try to extract driver/car info
+                # Try to extract driver/car info from DriverInfo
                 driver_info = session_data.get('DriverInfo')
                 if isinstance(driver_info, dict):
+                    # Car name
                     car_name = driver_info.get('DriverCarName')
                     if car_name:
-                        info['car_name'] = str(car_name).split('\\')[-1]
+                        car_clean = str(car_name).replace('\\', '/').split('/')[-1].strip()
+                        if car_clean:
+                            info['car_name'] = car_clean
+                    
+                    # Driver name
+                    driver_name = driver_info.get('DriverUserName')
+                    if driver_name:
+                        driver_clean = str(driver_name).strip()
+                        if driver_clean:
+                            info['driver_name'] = driver_clean
             
             except Exception:
                 # SessionInfo parsing failed - continue with defaults
@@ -120,6 +134,7 @@ class IRacingTelemetryClient:
             return {
                 'track_name': '---',
                 'car_name': '---',
+                'driver_name': '---',
                 'session_type': 'Unknown',
                 'laps_completed': 0
             }
@@ -170,6 +185,7 @@ class IRacingTelemetryClient:
             # EXISTING TELEMETRY
             throttle = safe_get('Throttle', 0.0)
             brake = safe_get('Brake', 0.0)
+            brake_bias = safe_get('BrakeBias', 0.5)  # 0.0 to 1.0
             steering_raw = safe_get('SteeringWheelAngle', 0.0)
             speed_ms = safe_get('Speed', 0.0)  # m/s
             rpm = safe_get('RPM', 0.0)
@@ -180,6 +196,7 @@ class IRacingTelemetryClient:
             
             throttle = max(0, min(1, throttle))
             brake = max(0, min(1, brake))
+            brake_bias = max(0, min(1, brake_bias))  # Normalize to 0-1
             steering = max(-1, min(1, steering_raw / 450.0))
             speed_kmh = speed_ms * 3.6
             
@@ -217,6 +234,7 @@ class IRacingTelemetryClient:
             telemetry = {
                 'throttle': throttle,
                 'brake': brake,
+                'brake_bias': brake_bias,
                 'steering': steering,
                 'speed_kmh': speed_kmh,
                 'rpm': rpm,

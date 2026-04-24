@@ -145,8 +145,15 @@ class LiveRacingDashboard:
         """Update live telemetry data - ONLY stores data, doesn't trigger redraw."""
         self._current_lap_data = telemetry
     
-    def add_lap(self, lap_number: int, lap_time: float, phase: str = ""):
-        """Record a completed lap with deltas and automatic classification."""
+    def add_lap(self, lap_number: int, lap_time: float, brake_bias: float = 0.5, phase: str = ""):
+        """Record a completed lap with deltas, brake balance, and automatic classification.
+        
+        Args:
+            lap_number: The lap number
+            lap_time: Time for the lap in seconds
+            brake_bias: Brake balance percentage (0.0-1.0)
+            phase: Optional phase information
+        """
         delta_prev = 0.0
         if self._lap_history:
             delta_prev = lap_time - self._lap_history[-1]['time']
@@ -162,6 +169,7 @@ class LiveRacingDashboard:
             'time': lap_time,
             'delta_best': delta_best,
             'delta_prev': delta_prev,
+            'brake_bias': brake_bias,
             'status': status,
             'phase': phase
         })
@@ -293,6 +301,7 @@ class LiveRacingDashboard:
         status = self._session_info.get('status', '⏳ Esperando conexión...')
         track = self._session_info.get('track_name', '---')
         car = self._session_info.get('car_name', '---')
+        driver = self._session_info.get('driver_name', '---')
         session_type = self._session_info.get('session_type', '---')
         laps_completed = self._session_info.get('laps_completed', 0)
         
@@ -300,18 +309,20 @@ class LiveRacingDashboard:
         status_display = f"[bold cyan]{status}[/bold cyan]"
         track_display = f"[bold green]{track}[/bold green]" if track != '---' else "[dim]---[/dim]"
         car_display = f"[bold green]{car}[/bold green]" if car != '---' else "[dim]---[/dim]"
+        driver_display = f"[bold blue]{driver}[/bold blue]" if driver != '---' else "[dim]---[/dim]"
         
         # Add rows in order: status first, then other data
         table.add_row("Status", status_display)
         table.add_row("Track", track_display)
         table.add_row("Car", car_display)
+        table.add_row("Driver", driver_display)
         table.add_row("Session", f"[bold magenta]{session_type}[/bold magenta]")
         table.add_row("Laps", f"[bold yellow]{laps_completed}[/bold yellow]")
         
         return Panel(table, title="📊 SESSION DATA", border_style="green", padding=(0, 1))
     
     def _create_stint_lap_history(self) -> Panel:
-        """Create STINT HISTORY with new columns: Lap | Time | Δ Best | Δ Anterior | Status"""
+        """Create STINT HISTORY with columns: Lap | Time | Δ Best | Δ Anterior | Brake Balance | Status"""
         table = Table(show_header=True, box=None, padding=(0, 1), expand=True)
         
         # No fixed widths - let Rich expand to fill available space
@@ -319,11 +330,12 @@ class LiveRacingDashboard:
         table.add_column("Time", style="cyan")
         table.add_column("Δ Best", style="yellow")
         table.add_column("Δ Ant", style="white")
+        table.add_column("Brake %", style="red")
         table.add_column("Status", style="green")
         
         if not self._lap_history:
             table.add_row("[dim]---[/dim]", "[dim]---[/dim]", "[dim]---[/dim]", 
-                         "[dim]---[/dim]", "[dim]---[/dim]")
+                         "[dim]---[/dim]", "[dim]---[/dim]", "[dim]---[/dim]")
         else:
             for lap_data in self._lap_history[-8:]:
                 lap_num = f"[magenta]{lap_data['lap']}[/magenta]"
@@ -345,10 +357,13 @@ class LiveRacingDashboard:
                 else:
                     delta_prev_str = f"[red]+{self._format_lap_time(delta_prev)}[/red]"
                 
+                brake_bias = lap_data.get('brake_bias', 0.5) * 100
+                brake_bias_str = f"[magenta]{brake_bias:5.1f}%[/magenta]"
+                
                 status = lap_data.get('status', LapAnalyzer.STATUS_WARM_UP)
                 status_str = LapAnalyzer.get_status_colored(status)
                 
-                table.add_row(lap_num, lap_time, delta_best_str, delta_prev_str, status_str)
+                table.add_row(lap_num, lap_time, delta_best_str, delta_prev_str, brake_bias_str, status_str)
         
         return Panel(table, title="🔄 STINT HISTORY (MM:SS.mmm)", 
                      border_style="magenta", padding=(0, 1))
@@ -364,6 +379,7 @@ class LiveRacingDashboard:
         gear = self._current_lap_data.get('gear', 0)
         throttle = self._current_lap_data.get('throttle', 0) * 100
         brake = self._current_lap_data.get('brake', 0) * 100
+        brake_bias = self._current_lap_data.get('brake_bias', 0.5) * 100  # Convert to percentage
         lap_time = self._current_lap_data.get('lap_time', -1)
         fuel_level = self._current_lap_data.get('fuel_level', 0)
         
@@ -384,6 +400,7 @@ class LiveRacingDashboard:
         table.add_row("Gear", f"[bold magenta]{gear_display}[/bold magenta]")
         table.add_row("Throttle", f"[cyan]{throttle:5.1f}%[/cyan]")
         table.add_row("Brake", f"[red]{brake:5.1f}%[/red]")
+        table.add_row("Brake Balance", f"[magenta]{brake_bias:5.1f}%[/magenta]")
         table.add_row("Lap Time", lap_time_str)
         table.add_row("Fuel", f"[yellow]{fuel_level:6.2f}L[/yellow]")
         table.add_row("---", "---")

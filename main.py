@@ -148,11 +148,12 @@ def main():
                     # IMPORTANT: Detect lap completion
                     current_lap = telemetry.get('lap', -1)
                     lap_time = telemetry.get('lap_time', 0)
+                    brake_bias = telemetry.get('brake_bias', 0.5)
                     
                     if current_lap > last_lap_number and lap_time > 0:
                         # New lap detected
-                        logger.info(f"🏁 Lap {current_lap} completed: {lap_time:.3f}s")
-                        dashboard.add_lap(current_lap, lap_time, phase="RACE")
+                        logger.info(f"🏁 Lap {current_lap} completed: {lap_time:.3f}s (Brake Balance: {brake_bias*100:.1f}%)")
+                        dashboard.add_lap(current_lap, lap_time, brake_bias=brake_bias, phase="RACE")
                         last_lap_number = current_lap
                 
                 # === UPDATE CURRENT STINT (real-time, every 0.2s) ===
